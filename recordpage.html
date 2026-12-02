@@ -5820,6 +5820,10 @@
     .rpp-band__label{ font-size: var(--slds-g-font-scale-neg-1); color: var(--slds-g-color-accent-2); }
     .rpp-band__action{ margin-top: var(--slds-g-spacing-1) !important; font-size: var(--slds-g-font-scale-3); color: var(--slds-g-color-on-surface-3); line-height: 1.35; }
     .rpp-cols{ display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--slds-g-spacing-5); }
+    /* Call plan rows: small label on the left, the line on the right */
+    #rpp .rpp-plan{ display: grid; grid-template-columns: 5.5rem 1fr; column-gap: var(--slds-g-spacing-3); row-gap: var(--slds-g-spacing-3); margin: var(--slds-g-spacing-4) 0 0; }
+    #rpp .rpp-plan dt{ font-size: calc(var(--slds-g-font-scale-neg-1) + 1pt); color: var(--slds-g-color-on-surface-1); padding-top: 0.15em; margin: 0; }
+    #rpp .rpp-plan dd{ margin: 0; color: var(--slds-g-color-on-surface-2); line-height: 1.45; }
     .rpp-col{ padding-right: var(--slds-g-spacing-4); }
     .rpp-col + .rpp-col{ padding: 0 0 0 var(--slds-g-spacing-4); border-left: var(--slds-g-sizing-border-1) solid var(--slds-g-color-border-1); }
     .rpp-col .rpp-label, .rpp-field .rpp-label{ margin-bottom: var(--slds-g-spacing-2) !important; }
@@ -5850,6 +5854,18 @@
     .rpp-step__icon{ flex: none; width: var(--slds-g-sizing-5); height: var(--slds-g-sizing-5); fill: var(--slds-g-color-palette-teal-50); }
     .rpp-step{ display: flex; align-items: center; gap: var(--slds-g-spacing-2); margin-top: var(--slds-g-spacing-4) !important; font-size: var(--slds-g-font-scale-base); color: var(--slds-g-color-on-surface-1); }
     .rpp-step b{ font-weight: 400; color: var(--slds-g-color-on-surface-3); }
+    /* Small label above the Move Toward Close headline: Blocker, Waiting on, Heads up, Path to close, Deal killer */
+    #rpp .rpp-close__label{ font-size: calc(var(--slds-g-font-scale-neg-1) + 1pt); color: var(--slds-g-color-on-surface-1); margin-bottom: var(--slds-g-spacing-1) !important; }
+    #rpp .rpp-close__label{ font-weight: 600; }
+    /* Label color by type: red when blocked, amber when pending or a risk, green when on track */
+    #rpp .rpp-close__label.k-blocker, #rpp .rpp-close__label.k-deal-killer, #rpp .rpp-close__label.is-killer{ color: var(--slds-g-color-error-1, #b60554); }
+    #rpp .rpp-close__label.k-waiting-on, #rpp .rpp-close__label.k-heads-up{ color: #8c4b02; }
+    #rpp .rpp-close__label.k-on-track{ color: var(--slds-g-color-success-1, #056764); }
+    /* Bold the essentials: Why and Ask are the two lines a rep acts on */
+    #rpp .rpp-plan dd.k-why, #rpp .rpp-plan dd.k-ask{ font-weight: 600; color: var(--slds-g-color-on-surface-3); }
+    #rpp .rpp-close__fact{ margin-top: var(--slds-g-spacing-2) !important; color: var(--slds-g-color-on-surface-1); line-height: 1.45; }
+    #rpp .rpp-step{ align-items: flex-start; }
+    #rpp .rpp-step__icon{ margin-top: 0.1em; }
     .rpp-dl{ display: grid; grid-template-columns: auto 1fr; gap: var(--slds-g-spacing-2) var(--slds-g-spacing-4); margin-top: var(--slds-g-spacing-4) !important; }
     .rpp-dl dt{ font-size: var(--slds-g-font-scale-neg-1); color: var(--slds-g-color-on-surface-1); line-height: 1.75; white-space: nowrap; }
     .rpp-dl dd{ min-width: 0; }
@@ -17409,7 +17425,7 @@ window.RPP_VERSION = 'B';
     if (btn && dock){ dock.appendChild(btn); if (meta) meta.hidden = true; }
     else if (meta) meta.hidden = false;
   }
-  const NEXT_CATEGORY = { "pipeline": "Best Case", "best case": "Commit" };
+  const NEXT_CATEGORY = { "pipeline": "Best Case", "best case": "Commit", "commit": "Closed" };
 
   /* Monday stores some names in ALL CAPS: show them as proper names (Jr., II, etc. kept) */
   function properName(n){
@@ -17499,12 +17515,20 @@ window.RPP_VERSION = 'B';
     </div>`;
   }
 
+  /* Call plan: Why, then 2 to 4 labeled lines (Reach via, Open with, Ask, Expect, Offer).
+     Panels built before the plan existed fall back to the Goal and Why columns. */
+  function planRows(b){
+    const rows = (b.reason ? [{ label: "Why", text: b.reason }] : [])
+      .concat(b.plan.filter(r => r && r.text).map(r => ({ label: String(r.label || "").trim(), text: r.text })));
+    return `<dl class="rpp-plan">${rows.map(r => { const k = "k-" + String(r.label).toLowerCase().replace(/[^a-z]+/g, "-"); return `<dt class="${k}">${esc(r.label)}</dt><dd class="${k}">${esc(r.text)}</dd>`; }).join("")}</dl>`;
+  }
+
   /* 2. Next Call (4B, before the call): the move, two tiles, then labeled rows */
   function nextCallPart(d){
     const b = d.bestMove; if (!b || !(b.heir || b.action)) return null;
     const who = b.heir ? properName(b.heir) : b.action;
     const body = `<div class="rpp-band"><p class="rpp-band__label">Call next</p><p class="rpp-band__action">${esc(who)}</p></div>
-      ${(b.goal || b.reason) ? `<div class="rpp-cols">${[["Goal", b.goal], ["Why", b.reason]].filter(t => t[1]).map(([k, v]) => `<div class="rpp-col"><p class="rpp-label">${k}</p><p>${esc(v)}</p></div>`).join("")}</div>` : ""}`;
+      ${Array.isArray(b.plan) && b.plan.length ? planRows(b) : ((b.goal || b.reason) ? `<div class="rpp-cols">${[["Goal", b.goal], ["Why", b.reason]].filter(t => t[1]).map(([k, v]) => `<div class="rpp-col"><p class="rpp-label">${k}</p><p>${esc(v)}</p></div>`).join("")}</div>` : "")}`;
     return { id: "rppNext", icon: "standard:task", title: "Recommended Next Call", body, extra: coachingTip(d.callFeedback) };
   }
 
@@ -17515,6 +17539,14 @@ window.RPP_VERSION = 'B';
     const nextCat = NEXT_CATEGORY[cat.toLowerCase()];
     const first = properName(String(w.heir).split(" ")[0]);
     const killer = cat.toLowerCase() === "omitted"; /* the forecast decides: Omitted means deal killer, so the panel always agrees with it */
+    /* New panels: the AI writes the blocker (headline), its evidence (fact) and what clears it (unlock) */
+    if (w.headline){
+      return { id: "rppClose", icon: "standard:opportunity", title: "Move Toward Close", body: `
+      ${(() => { if (w.label && String(w.label).trim().toLowerCase() === "path to close") w.label = "On track"; return ""; })()}
+      ${w.label ? `<p class="rpp-close__label${killer ? " is-killer" : ""} k-${esc(String(killer ? "Deal killer" : w.label).toLowerCase().replace(/[^a-z]+/g, "-"))}">${esc(killer ? "Deal killer" : w.label)}</p>` : ""}
+      <p class="rpp-lead">${esc(w.headline)}${(killer && !w.label) ? " Possible deal-killer." : ""}</p>
+      ${w.unlock ? `<p class="rpp-step"><span data-icon="utility:arrowup" data-class="rpp-step__icon"></span><span>${nextCat ? `To reach <b>${esc(nextCat)}</b>: ` : (killer ? "To clear it: " : "")}${esc(w.unlock)}</span></p>` : ""}` };
+    }
     return { id: "rppClose", icon: "standard:opportunity", title: "Move Toward Close", body: `
       <p class="rpp-lead">${esc(first)}'s ${esc(String(w.field || "key field").toLowerCase())} ${(String(w.field || "").toLowerCase() === "roadblocks" ? "are " : "is ") + (({helps:"helping the deal",hurts:"hurting the deal",neutral:"neutral"})[String(w.signal || "").toLowerCase()] || "unknown")}.${killer ? " Possible deal-killer." : ""}</p>
       ${nextCat ? `<p class="rpp-step"><span data-icon="utility:arrowup" data-class="rpp-step__icon"></span><span>Fixing this is the likeliest step from <b>${esc(cat)}</b> to <b>${esc(nextCat)}</b>.</span></p>` : ""}` };
