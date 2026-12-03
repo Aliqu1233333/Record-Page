@@ -972,7 +972,7 @@
       position: fixed; inset: 0; background: rgba(243,244,246,.85);
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       display: none; align-items: center; justify-content: center;
-      z-index: 10000; padding: 24px; animation: fadeIn 0.3s ease;
+      z-index: 10000; padding: 24px; animation: fadeIn 0.15s ease;
     }
     #loadingOverlay[aria-hidden="false"]{ display:flex; }
     #loadingOverlay.fade-out{ animation: fadeOut 0.5s ease forwards; }
@@ -984,6 +984,16 @@
     .loadingText{ display:flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; }
     .loadingTitle{ font-size: 18px; font-weight: 650; color: #111827; letter-spacing: -0.01em; }
     .loadingSub{ font-size: 14px; color: #6b7280; line-height: 1.4; }
+    #rcLoadPill{
+      position: fixed; top: 14px; left: 50%; z-index: 10001; transform: translate(-50%, -8px);
+      display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px;
+      border-radius: 999px; background: #fff; color: #2e2e2e; font: 400 13px/1 var(--font);
+      box-shadow: 0 0 0 1px rgba(3,45,96,.06), 0 2px 8px rgba(3,45,96,.14);
+      opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+    }
+    #rcLoadPill.is-on{ opacity: 1; transform: translate(-50%, 0); }
+    .rcLoadPill-spin{ width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(1,118,211,.2); border-top-color: #0176d3; animation: spin .8s linear infinite; }
+    @media (prefers-reduced-motion: reduce){ #rcLoadPill{ transition: none; } .rcLoadPill-spin{ animation-duration: 1.6s; } }
 
     /* ---------- ACTION REQUIRED BANNER ---------- */
     #actionBanner{
@@ -6351,11 +6361,20 @@
     .rcu-inpop span { flex: 1; min-width: 160px; }
 
     /* Timeline */
-    .rcu-list { list-style: none; margin: 0; padding: 16px 16px 4px; }
-    .rcu-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 12px; position: relative; padding-bottom: 20px; }
-    .rcu-item::before { content: ""; position: absolute; left: 11.5px; top: 30px; bottom: 6px; width: 1px; background: var(--slds-g-color-neutral-base-90, #e5e5e5); }
-    .rcu-item:last-child { padding-bottom: 12px; }
+    /* Grouped by day, roomy spacing, one connector line through every update. */
+    .rcu-list { list-style: none; margin: 0; padding: 18px 16px 4px; }
+    .rcu-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 12px; position: relative; padding: 0 0 26px; }
+    .rcu-item:last-child { padding-bottom: 16px; }
+    /* Each piece of the connector runs to the bottom of its row; day rows carry it through. */
+    .rcu-item::before { content: ""; position: absolute; left: 11.5px; top: 24px; bottom: 0; width: 1px; background: var(--slds-g-color-neutral-base-90, #e5e5e5); }
     .rcu-item:last-child::before { display: none; }
+    .rcu-avatar { position: relative; z-index: 1; box-shadow: 0 0 0 3px var(--slds-g-color-surface-container-1, #fff); }
+    .rcu-day {
+      position: relative; padding: 2px 0 18px; text-align: center;
+      font-size: 14px; font-weight: 400; line-height: 1.3; color: var(--slds-g-color-on-surface-3, #03234d);
+    }
+    .rcu-day:first-child { padding-top: 0; }
+    .rcu-day:not(:first-child)::before { content: ""; position: absolute; left: 11.5px; top: 0; bottom: 0; width: 1px; background: var(--slds-g-color-neutral-base-90, #e5e5e5); }
     .rcu-avatar {
       width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
       display: inline-flex; align-items: center; justify-content: center;
@@ -7861,8 +7880,33 @@
 
     document.getElementById("btnRefresh").addEventListener("click", ()=>{ fetchDataFromMake(); });
 
-    function showLoading(){ const o=document.getElementById("loadingOverlay"); if(o){o.setAttribute("aria-hidden","false");o.classList.remove('fade-out');} }
-    function hideLoading(){ const o=document.getElementById("loadingOverlay"); if(!o) return; o.classList.add('fade-out'); setTimeout(()=>{o.setAttribute("aria-hidden","true");o.classList.remove('fade-out');},300); }
+    /* Loading: the full-screen overlay only covers the page while the page itself
+       loads (plus a short beat). If the record data is still on its way after that,
+       the overlay steps aside for a small "Loading record…" pill so you can start
+       reading; both clear the moment the data lands. */
+    const RC_OVERLAY_GRACE_MS = 600;
+    let __rcLoadTimer = null, __rcLoadBusy = false;
+    function rcLoadPill(on){
+      let pill = document.getElementById('rcLoadPill');
+      if(on && !pill){
+        pill = document.createElement('div'); pill.id = 'rcLoadPill';
+        pill.setAttribute('role', 'status'); pill.setAttribute('aria-live', 'polite');
+        pill.innerHTML = '<span class="rcLoadPill-spin" aria-hidden="true"></span>Loading record…';
+        document.body.appendChild(pill);
+      }
+      if(pill) pill.classList.toggle('is-on', !!on);
+    }
+    function rcFadeOverlay(){ const o=document.getElementById("loadingOverlay"); if(!o || o.getAttribute("aria-hidden")==="true") return; o.classList.add('fade-out'); setTimeout(()=>{o.setAttribute("aria-hidden","true");o.classList.remove('fade-out');},300); }
+    function showLoading(){
+      __rcLoadBusy = true;
+      const o=document.getElementById("loadingOverlay"); if(o){o.setAttribute("aria-hidden","false");o.classList.remove('fade-out');}
+      rcLoadPill(false);
+      clearTimeout(__rcLoadTimer);
+      const arm = () => { clearTimeout(__rcLoadTimer); __rcLoadTimer = setTimeout(() => { if(__rcLoadBusy){ rcFadeOverlay(); rcLoadPill(true); } }, RC_OVERLAY_GRACE_MS); };
+      if(document.readyState === 'complete') arm();
+      else { window.addEventListener('load', arm, { once: true }); setTimeout(arm, 2500); } // never wait past ~3s on slow fonts/images
+    }
+    function hideLoading(){ __rcLoadBusy = false; clearTimeout(__rcLoadTimer); rcFadeOverlay(); rcLoadPill(false); }
     function startOfDay(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
 
     function parseFlexibleDate(input){
@@ -18024,7 +18068,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   const ICON_ADD   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
   const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7"/></svg>';
   // Avatar colors (SLDS 2 palette), picked from the author's name so each person keeps one color.
-  const AV_COLORS  = ['violet-40','teal-40','blue-40','purple-40','orange-40','pink-40','green-40','indigo-40'];
+  const AV_COLORS  = ['violet-40','teal-40','blue-40','purple-40','orange-40','pink-40','green-50','indigo-40'];
   const ICON_UP    = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg>';
   const ICON_X     = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
@@ -18074,6 +18118,21 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     return 'var(--slds-g-color-palette-' + AV_COLORS[h % AV_COLORS.length] + ', #0b5cab)';
   }
   const isRecent = iso => { const t = new Date(iso).getTime(); return !isNaN(t) && Date.now() - t < 24 * 3600e3; };
+  // Day group label ("Today", "Yesterday", "Nov 27", or "Nov 27, 2025") and clock time ("2:14pm").
+  function fmtDay(iso){
+    const d = new Date(iso); if(isNaN(d)) return '';
+    const tz = 'America/Chicago';
+    const day = x => x.toLocaleDateString('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+    const now = new Date(), y = new Date(now.getTime() - 864e5);
+    if(day(d) === day(now)) return 'Today';
+    if(day(d) === day(y)) return 'Yesterday';
+    const sameYear = d.toLocaleDateString('en-US', { timeZone: tz, year: 'numeric' }) === now.toLocaleDateString('en-US', { timeZone: tz, year: 'numeric' });
+    return d.toLocaleDateString('en-US', Object.assign({ timeZone: tz, month: 'short', day: 'numeric' }, sameYear ? {} : { year: 'numeric' }));
+  }
+  function fmtClock(iso){
+    const d = new Date(iso); if(isNaN(d)) return '';
+    return d.toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }).replace(/\s?([AP])M$/i, (m, a) => a.toLowerCase() + 'm');
+  }
   function fmtFull(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'full', timeStyle: 'short' }); }
 
   /* ── drafts (this browser only) ─────────────────────────────── */
@@ -18137,7 +18196,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     const text = clean(u.text_body);
     const long = text.length > 260 || (text.match(/\n/g) || []).length > 3;
     const who = u.creator && u.creator.name ? u.creator.name : 'Most recent update';
-    const when = u.pending ? 'Just now' : (u.created_at ? fmtWhen(u.created_at) : '');
+    const when = u.pending ? 'Just now' : (u.created_at ? fmtClock(u.created_at) : '');
     const ini = initials(u.creator && u.creator.name);
     const avatar = ini
         ? `<span class="rcu-avatar" style="--av:${avColor(u.creator.name)}" aria-hidden="true">${esc(ini)}</span>`
@@ -18165,7 +18224,13 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   function listHtml(pid, c){
     const feed = feedFor(pid, c);
     if(!feed.length) return '<div class="rcu-empty">No updates yet.</div>';
-    const items = feed.map(itemHtml).join('');
+    let lastDay = null;
+    const items = feed.map((u, i) => {
+      const dayLabel = u.pending ? 'Today' : (u.created_at ? fmtDay(u.created_at) : '');
+      const head = dayLabel && dayLabel !== lastDay ? `<li class="rcu-day">${esc(dayLabel)}</li>` : '';
+      if(dayLabel) lastDay = dayLabel;
+      return head + itemHtml(u, i);
+    }).join('');
     let foot = '';
     if(S.expanded[pid]){
       foot = `<button type="button" class="rcu-link" data-rcu="fewer">Show Fewer</button>`;
