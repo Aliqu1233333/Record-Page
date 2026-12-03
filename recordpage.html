@@ -17660,13 +17660,14 @@ window.RPP_VERSION = 'B';
     </div>`;
   }
 
-  /* Call plan: Why, then 2 to 4 labeled lines (Reach via, Open with, Ask, Expect, Offer).
+  /* Call plan: Why, then Open with (only with a real hook) and one Ask.
      Panels built before the plan existed fall back to the Goal and Why columns. */
   function planRows(b){
     const rows = (b.reason ? [{ label: "Why", text: b.reason }] : [])
       .concat(b.plan.filter(r => r && r.text).map(r => { const label = String(r.label || "").trim(); let text = String(r.text);
         if (label.toLowerCase() === "ask") text = text.replace(/,?\s+(and|or)\s+whether\b[\s\S]*$/i, ".").replace(/\.\.$/, "."); /* one question only */
         return { label, text }; }))
+      .filter(r => r.label.toLowerCase() !== "reach via") /* reps already know how to reach people */
       .filter((r, i, all) => all.findIndex(x => x.label.toLowerCase() === r.label.toLowerCase()) === i); /* each label once: never two Ask lines */
     return `<dl class="rpp-plan">${rows.map(r => { const k = "k-" + String(r.label).toLowerCase().replace(/[^a-z]+/g, "-"); return `<dt class="${k}">${esc(r.label)}</dt><dd class="${k}">${esc(r.text)}</dd>`; }).join("")}</dl>`;
   }
