@@ -6380,10 +6380,22 @@
     .rcu-group__side { margin-left: auto; font-size: 12px; color: var(--slds-g-color-on-surface-1, #5c5c5c); white-space: nowrap; }
     .rcu-group__list { list-style: none; margin: 0; padding: 14px 0 4px; }
     .rcu-group.is-closed .rcu-group__list { display: none; }
-    .rcu-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 12px; position: relative; padding: 0 0 26px; }
+    .rcu-item { display: grid; grid-template-columns: 16px 24px minmax(0, 1fr); gap: 0 10px; position: relative; padding: 0 0 22px; }
     .rcu-item:last-child { padding-bottom: 8px; }
     /* Each piece of the connector runs to the bottom of its row; day rows carry it through. */
-    .rcu-item::before { content: ""; position: absolute; left: 11.5px; top: 24px; bottom: 0; width: 1px; background: var(--slds-g-color-neutral-base-90, #e5e5e5); }
+    .rcu-item::before { content: ""; position: absolute; left: 37.5px; top: 24px; bottom: 0; width: 1px; background: var(--slds-g-color-neutral-base-90, #e5e5e5); }
+    .rcu-toggle, .rcu-toggle-spacer { width: 16px; height: 24px; }
+    .rcu-toggle { padding: 0; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: var(--slds-g-color-on-surface-1, #5c5c5c); border-radius: 4px; }
+    .rcu-toggle:hover { color: var(--slds-g-color-accent-2, #0250d9); }
+    .rcu-toggle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--slds-g-color-accent-1, #066afe); }
+    .rcu-toggle svg { width: 14px; height: 14px; transition: transform .15s ease; }
+    .rcu-item.is-open .rcu-toggle svg { transform: rotate(90deg); }
+    .rcu-body--full { display: none; }
+    .rcu-item.is-open .rcu-body--short { display: none; }
+    .rcu-item.is-open .rcu-body--full { display: block; }
+    .rcu-body--short { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .rcu-more-dots { color: var(--slds-g-color-on-surface-1, #5c5c5c); }
+    .rcu-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .rcu-item:last-child::before { display: none; }
     .rcu-avatar { position: relative; z-index: 1; box-shadow: 0 0 0 3px var(--slds-g-color-surface-container-1, #fff); }
     .rcu-avatar {
@@ -6501,11 +6513,11 @@
     .rc-record-left-panel .rc-row { gap: 32px; }
     .rc-record-left-panel .rc-field { padding: 6px 0 0; }
     .rc-record-left-panel .rc-section-header + .rc-section-body > .rc-row:first-child > .rc-field { padding-top: 0; }
-    .rc-record-left-panel .rc-field-inner { gap: 1px; padding-bottom: 5px; border-bottom: 1px solid var(--slds-g-color-border-1, #c9c9c9); }
+    .rc-record-left-panel .rc-field-inner { gap: 1px; padding-bottom: 5px; border-bottom: 1px solid #ebedf0; } /* same rule color as the main record view */
     .rc-record-left-panel .rc-field:empty { padding: 0; }
     .rc-record-left-panel .rc-label { font-size: 12px; line-height: 1.4; color: var(--slds-g-color-on-surface-1, #5c5c5c); margin: 0; }
-    .rc-record-left-panel .rc-value { font-size: 14px; line-height: 1.45; color: var(--slds-g-color-on-surface-2, #2e2e2e); }
-    .rc-record-left-panel .rc-field--key .rc-value { font-weight: 400; color: var(--slds-g-color-on-surface-2, #2e2e2e); }
+    .rc-record-left-panel .rc-value { font-size: 14px; line-height: 1.45; color: #080707; } /* same value color as the main record view */
+    .rc-record-left-panel .rc-field--key .rc-value { font-weight: 400; color: #080707; }
     /* Address on one line (the stored value and the editor keep any line breaks) */
     .rc-record-left-panel .rc-editable[data-edit-field="address"] { max-width: 100%; min-width: 0; }
     .rc-record-left-panel .rc-editable[data-edit-field="address"] .rc-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -18327,9 +18339,20 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   }
 
   /* ── rendering ───────────────────────────────────────────────── */
+  // First two sentences of an update (line breaks count as sentence breaks).
+  function sentences(text){
+    return String(text || '').split(/\n+/)
+      .flatMap(line => line.match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [])
+      .map(s => s.trim()).filter(Boolean);
+  }
+  const ICON_ITEMCHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>';
   function itemHtml(u, i){
     const text = clean(u.text_body);
-    const long = text.length > 260 || (text.match(/\n/g) || []).length > 3;
+    const parts = sentences(text);
+    const long = parts.length > 2;
+    const preview = long ? parts.slice(0, 2).join(' ') : text;
+    const key = (u.id != null ? u.id : (u.created_at || i));
+    const open = long && !!(S.openItems && S.openItems[key]);
     const who = u.creator && u.creator.name ? u.creator.name : 'Most recent update';
     const when = u.pending ? 'Just now' : (u.created_at ? fmtClock(u.created_at) : '');
     const ini = initials(u.creator && u.creator.name);
@@ -18338,12 +18361,18 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
         : `<span class="rcu-avatar" aria-hidden="true">${ICON_POST}</span>`;
     // "New" marks the newest update when it was posted in the last 24 hours.
     const badge = i === 0 && (u.pending || isRecent(u.created_at)) ? '<span class="rcu-badge is-new">New</span>' : '';
-    return `<li class="rcu-item${u.pending ? ' is-pending' : ''}">
+    // Like the Salesforce activity timeline: a chevron opens the full update; closed shows two sentences.
+    const toggle = long
+      ? `<button type="button" class="rcu-toggle" data-rcu="item" data-key="${esc(String(key))}" aria-expanded="${open ? 'true' : 'false'}" title="${open ? 'Show less' : 'Show the full update'}">${ICON_ITEMCHEV}<span class="rcu-sr">${open ? 'Show less' : 'Show the full update'}</span></button>`
+      : '<span class="rcu-toggle-spacer" aria-hidden="true"></span>';
+    return `<li class="rcu-item${u.pending ? ' is-pending' : ''}${long ? ' is-long' : ''}${open ? ' is-open' : ''}">
+      ${toggle}
       ${avatar}
       <div>
         <div class="rcu-meta"><span class="rcu-author">${esc(who)}</span>${badge}${when ? `<span class="rcu-time"${u.created_at && !u.pending ? ` title="${esc(fmtFull(u.created_at))}"` : ''}>${esc(when)}</span>` : ''}</div>
-        <div class="rcu-body${long ? ' is-clamped' : ''}">${esc(text)}</div>
-        ${long ? `<button type="button" class="rcu-link" data-rcu="more" aria-expanded="false">Show more</button>` : ''}
+        ${long
+          ? `<div class="rcu-body rcu-body--short">${esc(preview)}<span class="rcu-more-dots"> …</span></div><div class="rcu-body rcu-body--full">${esc(text)}</div>`
+          : `<div class="rcu-body">${esc(text)}</div>`}
       </div>
     </li>`;
   }
@@ -18413,7 +18442,7 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     return `<div class="rcu-card" data-rcu-pid="${esc(pid)}">
       <div class="ms-card-header">
         <span class="ms-card-icon">${ICON_POST}</span>
-        <h2 class="ms-card-title">Updates <span class="rcu-count">${esc(countLabel(pid, c))}</span></h2>
+        <h2 class="ms-card-title">Updates Thread <span class="rcu-count">${esc(countLabel(pid, c))}</span></h2>
         <button type="button" class="rcu-btn rcu-head-new" data-rcu="new">${ICON_ADD}New Update</button>
         <button type="button" class="rcu-icon-btn rcu-head-pop" data-rcu="popout" title="Pop out, so you can move around the file while you write" aria-label="Pop out">${ICON_POP}</button>
       </div>
@@ -18605,6 +18634,15 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
       btn.textContent = open ? 'Show more' : 'Show less'; btn.setAttribute('aria-expanded', open ? 'false' : 'true'); return;
     }
     if(!pid) return;
+    if(act === 'item'){
+      const li = btn.closest('.rcu-item'); if(!li) return;
+      const open = li.classList.toggle('is-open');
+      (S.openItems || (S.openItems = {}))[btn.dataset.key] = open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.title = open ? 'Show less' : 'Show the full update';
+      const sr = btn.querySelector('.rcu-sr'); if(sr) sr.textContent = btn.title;
+      return;
+    }
     if(act === 'day'){
       const g = btn.closest('.rcu-group'); if(!g) return;
       const closed = g.classList.toggle('is-closed');
