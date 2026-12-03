@@ -6290,6 +6290,126 @@
   --slds-c-card-heading-font-weight: 400;
 }#rpp .slds-button{ font-family: var(--slds-g-font-family); }#rpp .slds-icon_container{ border-radius: var(--slds-g-radius-border-circle); }#rpp .cx-meta{ font-size: var(--slds-g-font-scale-neg-1); color: var(--slds-g-color-on-surface-1); }#rpp .cx-meta span + span:before{ content: "•"; margin: 0 var(--slds-g-spacing-1); }
 </style>
+  <style id="rcuStyles">
+    /* ══════════════════════════════════════════════════════
+       UPDATES — SLDS 2 Cosmos activity timeline (design A1).
+       Last 3 updates, newest first. Small avatars on a hairline
+       connector; composer opens from the "New Update" button.
+       ══════════════════════════════════════════════════════ */
+    .rc-record-right-panel:has(> .rcu-card) { padding-bottom: 0; }
+    .rcu-card { font-family: var(--slds-g-font-family, var(--font)); color: var(--slds-g-color-on-surface-2, #2e2e2e); }
+
+    /* Header */
+    .rcu-card .ms-card-header { gap: 12px; padding: 12px 16px; min-height: 58px; box-sizing: border-box; border-bottom: 1px solid var(--slds-g-color-neutral-base-90, #e5e5e5); }
+    .rcu-card .ms-card-header .ms-card-title { flex: 1; min-width: 0; margin: 0; font-size: 18px; font-weight: 400; line-height: 1.25; color: var(--slds-g-color-on-surface-3, #03234d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rcu-card .ms-card-icon { width: 32px; height: 32px; background: #62b7ed; }
+    .rcu-card .ms-card-icon svg { width: 18px; height: 18px; }
+    .rcu-count { color: inherit; font-size: inherit; margin-left: 0; }
+    .rcu-card .rcu-head-pop { display: none; }
+    .rcu-card:has(.rcu-composer.is-open) .rcu-head-new { display: none; }
+    .rcu-card:has(.rcu-composer.is-open) .rcu-head-pop { display: inline-flex; }
+
+    /* Buttons (Cosmos pills and round icon buttons) */
+    .rcu-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      height: 32px; padding: 0 16px; border-radius: var(--slds-g-radius-border-pill, 999px); cursor: pointer;
+      font: 400 13px/1 var(--slds-g-font-family, var(--font)); white-space: nowrap;
+      border: 1px solid var(--slds-g-color-border-1, #c9c9c9); background: var(--slds-g-color-surface-container-1, #fff); color: var(--slds-g-color-accent-2, #0250d9);
+      transition: background .12s ease, border-color .12s ease;
+    }
+    .rcu-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .rcu-btn:hover { background: var(--slds-g-color-surface-container-2, #f3f3f3); }
+    .rcu-btn:focus-visible, .rcu-icon-btn:focus-visible, .rcu-link:focus-visible, .rcu-tray-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--slds-g-color-accent-1, #066afe); }
+    .rcu-btn.is-brand { background: var(--slds-g-color-accent-container-1, #066afe); border-color: var(--slds-g-color-accent-container-1, #066afe); color: var(--slds-g-color-on-accent-1, #fff); }
+    .rcu-btn.is-brand:hover { background: var(--slds-g-color-accent-container-2, #0250d9); border-color: var(--slds-g-color-accent-container-2, #0250d9); }
+    .rcu-btn[disabled], .rcu-btn.is-brand[disabled] { background: var(--slds-g-color-neutral-base-90, #e5e5e5); border-color: transparent; color: var(--slds-g-color-on-surface-1, #5c5c5c); cursor: default; }
+    .rcu-btn.is-confirm { color: var(--slds-g-color-error-1, #b60554); border-color: var(--slds-g-color-error-1, #b60554); }
+    .rcu-icon-btn {
+      width: 32px; height: 32px; flex-shrink: 0; padding: 0; border-radius: 50%; cursor: pointer;
+      border: 1px solid var(--slds-g-color-border-1, #c9c9c9); background: var(--slds-g-color-surface-container-1, #fff); color: var(--slds-g-color-accent-2, #0250d9);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .rcu-icon-btn:hover { background: var(--slds-g-color-surface-container-2, #f3f3f3); }
+    .rcu-icon-btn svg { width: 14px; height: 14px; }
+
+    /* Composer (hidden until New Update, or while a draft exists) */
+    .rcu-composer { padding: 12px 16px 16px; border-bottom: 1px solid var(--slds-g-color-neutral-base-90, #e5e5e5); }
+    .rcu-card .rcu-composer:not(.is-open):not(.is-inpop) { display: none; }
+    .rcu-input {
+      display: block; width: 100%; box-sizing: border-box;
+      min-height: 112px; resize: vertical; overflow-y: auto;
+      padding: 10px 12px; border: 1px solid var(--slds-g-color-border-1, #c9c9c9); border-radius: var(--slds-g-radius-border-2, 8px);
+      font: 400 14px/1.5 var(--slds-g-font-family, var(--font)); color: var(--slds-g-color-on-surface-2, #2e2e2e); background: #fff;
+      transition: border-color .12s ease, box-shadow .12s ease;
+    }
+    .rcu-input::placeholder { color: var(--slds-g-color-on-surface-1, #5c5c5c); }
+    .rcu-input:focus { outline: none; border-color: var(--slds-g-color-accent-1, #066afe); box-shadow: 0 0 0 1px var(--slds-g-color-accent-1, #066afe); }
+    .rcu-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+    .rcu-status { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; color: var(--slds-g-color-success-1, #056764); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rcu-status svg { width: 12px; height: 12px; flex-shrink: 0; }
+    .rcu-inpop { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--slds-g-color-on-surface-1, #5c5c5c); }
+    .rcu-inpop span { flex: 1; min-width: 160px; }
+
+    /* Timeline */
+    .rcu-list { list-style: none; margin: 0; padding: 16px 16px 4px; }
+    .rcu-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 12px; position: relative; padding-bottom: 20px; }
+    .rcu-item::before { content: ""; position: absolute; left: 11.5px; top: 30px; bottom: 6px; width: 1px; background: var(--slds-g-color-neutral-base-90, #e5e5e5); }
+    .rcu-item:last-child { padding-bottom: 12px; }
+    .rcu-item:last-child::before { display: none; }
+    .rcu-avatar {
+      width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 500; letter-spacing: .02em; line-height: 1; color: #fff;
+      background: var(--av, var(--slds-g-color-palette-blue-40, #0b5cab));
+    }
+    .rcu-avatar svg { width: 14px; height: 14px; fill: #fff; }
+    .rcu-meta { display: flex; align-items: center; gap: 8px; min-height: 24px; min-width: 0; }
+    .rcu-author { font-size: 13px; font-weight: 500; color: var(--slds-g-color-on-surface-3, #03234d); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rcu-time { margin-left: auto; flex-shrink: 0; font-size: 12px; color: var(--slds-g-color-on-surface-1, #5c5c5c); white-space: nowrap; }
+    .rcu-badge { flex-shrink: 0; display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap; }
+    .rcu-badge.is-new { background: var(--slds-g-color-palette-teal-90, #acf3e4); color: var(--slds-g-color-palette-teal-30, #0b4a4a); }
+    .rcu-body { margin-top: 2px; font-size: 14px; line-height: 1.5; color: var(--slds-g-color-on-surface-2, #2e2e2e); white-space: pre-line; overflow-wrap: anywhere; }
+    .rcu-body.is-clamped { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .rcu-link { margin-top: 2px; padding: 0; border: 0; background: none; cursor: pointer; font: 400 13px/1.4 var(--slds-g-font-family, var(--font)); color: var(--slds-g-color-accent-1, #066afe); }
+    .rcu-link:hover { text-decoration: underline; }
+    .rcu-item.is-pending .rcu-time { font-style: italic; }
+    .rcu-empty { padding: 20px 16px; font-size: 13px; color: var(--slds-g-color-on-surface-1, #5c5c5c); text-align: center; }
+    .rcu-foot { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 12px 16px; border-top: 1px solid var(--slds-g-color-neutral-base-90, #e5e5e5); text-align: center; }
+    .rcu-foot .rcu-link { margin: 0; }
+    .rcu-foot-note { font-size: 12px; color: var(--slds-g-color-on-surface-1, #5c5c5c); }
+    .rcu-error { color: var(--slds-g-color-error-1, #b60554); }
+
+    /* Pop-out tray (floats over the page, so it keeps a shadow) */
+    .rcu-tray {
+      position: fixed; right: 16px; bottom: 40px; z-index: 8998;
+      width: 400px; max-width: calc(100vw - 24px);
+      background: #fff; border: 0; border-radius: var(--slds-g-radius-border-4, 20px) var(--slds-g-radius-border-4, 20px) 0 0; overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(3,45,96,.06), 0 4px 12px rgba(3,45,96,.12), 0 16px 40px rgba(3,45,96,.20);
+      display: none; flex-direction: column; font-family: var(--slds-g-font-family, var(--font));
+    }
+    .rcu-tray.is-open { display: flex; }
+    body:has(#rcmsgTray.is-open) .rcu-tray { right: 490px; }
+    .rcu-tray-head { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--slds-g-color-neutral-base-90, #e5e5e5); cursor: default; }
+    .rcu-tray.is-min .rcu-tray-head { border-bottom: 0; cursor: pointer; }
+    .rcu-tray-icon { width: 28px; height: 28px; border-radius: 50%; background: #62b7ed; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .rcu-tray-icon svg { width: 16px; height: 16px; }
+    .rcu-tray-title { flex: 1; min-width: 0; }
+    .rcu-tray-title strong { display: block; font-size: 15px; font-weight: 400; line-height: 1.3; color: var(--slds-g-color-on-surface-3, #03234d); }
+    .rcu-tray-title span { display: block; font-size: 12px; color: var(--slds-g-color-on-surface-1, #5c5c5c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rcu-tray-title b { font-weight: 400; }
+    .rcu-tray-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: 0; background: transparent; padding: 0; cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; color: var(--slds-g-color-on-surface-1, #5c5c5c);
+    }
+    .rcu-tray-btn svg { width: 14px; height: 14px; }
+    .rcu-tray-btn:hover { background: var(--slds-g-color-surface-container-2, #f3f3f3); color: var(--slds-g-color-accent-2, #0250d9); }
+    .rcu-tray-body { padding: 12px 16px 0; }
+    .rcu-tray.is-min .rcu-tray-body { display: none; }
+    .rcu-tray .rcu-input { height: 200px; min-height: 160px; max-height: 55vh; }
+    .rcu-tray .rcu-actions { margin: 12px -16px 0; padding: 12px 16px; border-top: 1px solid var(--slds-g-color-neutral-base-90, #e5e5e5); }
+    @media (max-width: 640px) { .rcu-tray, body:has(#rcmsgTray.is-open) .rcu-tray { right: 12px; width: calc(100vw - 24px); } }
+    @media (prefers-reduced-motion: reduce) { .rcu-input, .rcu-btn { transition: none; } }
+  </style>
 </head>
 
 <body>
@@ -6815,6 +6935,8 @@
     window.RecordPage = {
       applyData(payload){
         if (!payload || typeof payload !== "object") return;
+        // Newest updates per contact for the Updates card (A1 sends heir_updates).
+        if (Array.isArray(payload.heir_updates) && window.rcuIngest) window.rcuIngest(payload.heir_updates);
         // People list: accept a single object, drop empty/null entries (Make can
         // send these when a subitem is new or a bundle is empty).
         if (payload.confirmed_owners && !Array.isArray(payload.confirmed_owners) && typeof payload.confirmed_owners === 'object'){
@@ -7915,6 +8037,7 @@
         if(!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         const data=rcParseRecordJson(await response.text());
         window.RecordPage.applyData(data);
+        if(window.rcuAfterLoad) window.rcuAfterLoad();
         const eb=document.getElementById('rcLoadError'); if(eb) eb.remove();
       }catch(error){ console.error('Error fetching data from Make.com:',error, error && error.snippet ? '\nNear: ' + error.snippet : ''); rcShowLoadError(error); }
       finally{ hideLoading(); }
@@ -7967,6 +8090,7 @@
         // One more guard: user may have started editing during the fetch.
         if (isUserEditing()) { scheduleSilentRefresh(2500); return; }
         window.RecordPage.applyData(data);
+        if(window.rcuAfterLoad) window.rcuAfterLoad();
       }catch(error){ console.warn('Silent refresh failed:', error); }
       finally{ _silentRefreshInFlight = false; }
     }
@@ -9411,6 +9535,8 @@
     // other-contact detail views. Upcoming & Overdue is always visible; Past
     // Activities is collapsed into a click-to-open section.
     function rcMilestonesBody(c){
+      /* Lead Milestones is now the Updates card (see rcuUpdatesScript). */
+      if (window.rcuCardHtml) return window.rcuCardHtml(c);
       const MILESTONE_ICON = '<svg viewBox="0 0 520 520" fill="#fff"><path d="M68 20c-26 0-48 22-48 48 0 14 6 27 16 36v364c0 18 14 32 32 32s32-14 32-32V104c10-9 16-22 16-36 0-26-22-48-48-48zm420 86c-126 66-211-47-330-4-6 2-10 8-10 15v206c0 10 10 18 21 15 114-34 199 73 323 5 5-2 8-8 8-14V114c0-7-6-11-12-8z"/></svg>';
 
       const followUpRow = rcHasVal(c.followUp) ? (() => {
@@ -11738,19 +11864,6 @@
             <div class="rc-det-header-actions">
               ${rcSendMailButton(c)}
               ${c.mondayUrl ? `<a href="${escapeHtml(c.mondayUrl)}" target="_blank" rel="noopener noreferrer" class="rc-det-action-ghost">View</a>` : ''}
-              <div class="rc-update-wrap">
-                <button class="rc-det-action-primary" onclick="this.nextElementSibling.classList.toggle('active')">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                  Write Update
-                </button>
-                <div class="rc-update-module">
-                  <textarea class="rc-update-input" placeholder="Log call outcome, motivation, objections..."></textarea>
-                  <div class="rc-update-actions">
-                    <button class="rc-update-cancel" onclick="this.closest('.rc-update-module').classList.remove('active')">Cancel</button>
-                    <button class="rc-update-commit" onclick="rcCommitUpdate(this)">Commit Update</button>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -11894,19 +12007,6 @@
             <div class="rc-det-header-actions">
               ${rcSendMailButton(c)}
               ${c.mondayUrl ? `<a href="${escapeHtml(c.mondayUrl)}" target="_blank" rel="noopener noreferrer" class="rc-det-action-ghost">View</a>` : ''}
-              <div class="rc-update-wrap">
-                <button class="rc-det-action-primary" onclick="this.nextElementSibling.classList.toggle('active')">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                  Write Update
-                </button>
-                <div class="rc-update-module">
-                  <textarea class="rc-update-input" placeholder="Log call outcome, motivation, objections..."></textarea>
-                  <div class="rc-update-actions">
-                    <button class="rc-update-cancel" onclick="this.closest('.rc-update-module').classList.remove('active')">Cancel</button>
-                    <button class="rc-update-commit" onclick="rcCommitUpdate(this)">Commit Update</button>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -13430,6 +13530,7 @@
     // Open the Write Update composer within the detail card.
     function rcOpenWriteUpdate(detailEl){
       if(!detailEl) return;
+      if(window.rcuOpenComposer){ window.rcuOpenComposer(detailEl); return; }
       const mod = detailEl.querySelector('.rc-update-module');
       if(mod){
         mod.classList.add('active');
@@ -17899,6 +18000,465 @@ function boot(){hydrate(document);try{new MutationObserver(function(){hydrate(do
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',boot);}else{boot();}
 })();
 
+</script>
+<script id="rcuUpdatesScript">
+/* ══════════════════════════════════════════════════════════════════
+   UPDATES CARD (replaces Lead Milestones on a contact record)
+   - Last 3 updates come with the record load (A1 sends heir_updates).
+   - "View all updates" asks A9 for the full list, only when clicked.
+   - Writing: in-card publisher, or a pop-out tray that stays open while
+     you move between contacts on this file.
+   - Drafts are saved in this browser as you type, per contact, so a
+     half-written update survives switching contacts, refreshes and
+     leaving the file.
+   ══════════════════════════════════════════════════════════════════ */
+(function(){
+  const VIEW_ALL_WEBHOOK = 'https://hook.us1.make.com/0529owjvw7vxj47j7a1cxtb8gy5jvbpk';
+  const WRITE_WEBHOOK    = 'https://hook.us1.make.com/l6va4f33thefrag75ohlmscqwbrpee5v';
+  const DRAFT_DAYS = 21;
+
+  const ICON_POST  = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M5 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9.4L5.6 20.4A1 1 0 0 1 4 19.6V5a2 2 0 0 1 1-2zm3 5a1 1 0 0 0 0 2h8a1 1 0 1 0 0-2H8zm0 4a1 1 0 0 0 0 2h5a1 1 0 1 0 0-2H8z"/></svg>';
+  const ICON_POP   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-8 8"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></svg>';
+  const ICON_IN    = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20H4v-6"/><path d="M4 20l8-8"/><path d="M5 10V6a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4"/></svg>';
+  const ICON_MIN   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+  const ICON_ADD   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+  const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7"/></svg>';
+  // Avatar colors (SLDS 2 palette), picked from the author's name so each person keeps one color.
+  const AV_COLORS  = ['violet-40','teal-40','blue-40','purple-40','orange-40','pink-40','green-40','indigo-40'];
+  const ICON_UP    = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg>';
+  const ICON_X     = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+  const S = {
+    loaded: {},     // pid -> newest updates from the record load (up to 3)
+    hasLoad: false, // true once a record load carried heir_updates
+    all: {},        // pid -> full list from View all
+    expanded: {},   // pid -> showing the full list
+    loadingAll: {}, // pid -> fetching
+    allError: {},   // pid -> last View all failed
+    pending: {},    // pid -> [{text, at}] posted here, not yet seen in a load
+    posting: {}     // pid -> save in flight
+  };
+
+  /* ── small helpers ───────────────────────────────────────────── */
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+  const clean = t => String(t || '').replace(/^\s*Auto Update:\s*/i, '').trim();
+  const norm = t => clean(t).replace(/\s+/g, ' ').toLowerCase();
+  function dealId(){ try { return String((extractIdsFromUrl() || {}).pulseId || ''); } catch(e){ return ''; } }
+  function findContact(pid){
+    try {
+      const all = [].concat(typeof rcOwners !== 'undefined' ? rcOwners : [], typeof rcOthers !== 'undefined' ? rcOthers : []);
+      return all.find(c => c && String(c.pulseId) === String(pid)) || null;
+    } catch(e){ return null; }
+  }
+  function properName(n){ try { return typeof toProperName === 'function' ? toProperName(n) : n; } catch(e){ return n; } }
+
+  function fmtWhen(iso){
+    const d = new Date(iso); if(isNaN(d)) return '';
+    const tz = 'America/Chicago';
+    const day = x => x.toLocaleDateString('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+    // Cosmos style: "Today | 2:14pm", "Yesterday | 4:05pm", "11/28/26 | 10:12am"
+    const time = d.toLocaleTimeString('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).replace(/\s?([AP])M$/i, (m, a) => a.toLowerCase() + 'm');
+    const now = new Date(), y = new Date(now.getTime() - 864e5);
+    if(day(d) === day(now)) return 'Today | ' + time;
+    if(day(d) === day(y)) return 'Yesterday | ' + time;
+    return d.toLocaleDateString('en-US', { timeZone: tz, month: 'numeric', day: 'numeric', year: '2-digit' }) + ' | ' + time;
+  }
+  function initials(name){
+    const p = String(name || '').replace(/[^A-Za-z\s'-]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    if(!p.length) return '';
+    return ((p[0][0] || '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
+  }
+  function avColor(name){
+    let h = 0; const s = String(name || '');
+    for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return 'var(--slds-g-color-palette-' + AV_COLORS[h % AV_COLORS.length] + ', #0b5cab)';
+  }
+  const isRecent = iso => { const t = new Date(iso).getTime(); return !isNaN(t) && Date.now() - t < 24 * 3600e3; };
+  function fmtFull(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'full', timeStyle: 'short' }); }
+
+  /* ── drafts (this browser only) ─────────────────────────────── */
+  const DK = pid => 'rcu:draft:' + pid;
+  function getDraft(pid){
+    try {
+      const o = JSON.parse(localStorage.getItem(DK(pid)) || 'null');
+      if(!o || !o.text) return '';
+      if(Date.now() - (o.at || 0) > DRAFT_DAYS * 864e5){ localStorage.removeItem(DK(pid)); return ''; }
+      return o.text;
+    } catch(e){ return S['mem:' + pid] || ''; }
+  }
+  function setDraft(pid, text){
+    S['mem:' + pid] = text;
+    try {
+      if(text && text.trim()) localStorage.setItem(DK(pid), JSON.stringify({ text, at: Date.now(), deal: dealId(), name: (findContact(pid) || {}).name || '' }));
+      else localStorage.removeItem(DK(pid));
+    } catch(e){}
+  }
+  function getTray(){ try { return JSON.parse(localStorage.getItem('rcu:tray') || 'null'); } catch(e){ return S.trayMem || null; } }
+  function setTray(o){ S.trayMem = o; try { o ? localStorage.setItem('rcu:tray', JSON.stringify(o)) : localStorage.removeItem('rcu:tray'); } catch(e){} }
+
+  /* ── data in ─────────────────────────────────────────────────── */
+  window.rcuIngest = function(list){
+    if(!Array.isArray(list)) return;
+    S.hasLoad = true;
+    list.forEach(x => {
+      if(!x || x.id == null) return;
+      const pid = String(x.id);
+      const ups = Array.isArray(x.updates) ? x.updates : [];
+      S.loaded[pid] = ups;
+      // A posted update now shows in the load: drop its local copy.
+      if(S.pending[pid]){
+        const seen = new Set(ups.map(u => norm(u.text_body)));
+        S.pending[pid] = S.pending[pid].filter(p => !seen.has(norm(p.text)) && Date.now() - p.at < 10 * 60e3);
+      }
+      // Keep View all in step with the newest load.
+      if(S.all[pid]){
+        const ids = new Set(S.all[pid].map(u => String(u.id)));
+        S.all[pid] = ups.filter(u => !ids.has(String(u.id))).concat(S.all[pid]);
+      }
+    });
+  };
+
+  function feedFor(pid, c){
+    let base;
+    if(S.expanded[pid] && S.all[pid]) base = S.all[pid];
+    else if(S.hasLoad) base = S.loaded[pid] || [];
+    else {
+      // Older record load without heir_updates: show the Most Recent Update column.
+      const t = c && c.lastRecentUpdate && c.lastRecentUpdate !== '—' ? String(c.lastRecentUpdate) : '';
+      base = t ? [{ id: 'mru', text_body: t, created_at: null, creator: null }] : [];
+    }
+    const pend = (S.pending[pid] || []).map(p => ({ id: 'p' + p.at, text_body: p.text, created_at: new Date(p.at).toISOString(), creator: { name: 'You' }, pending: true }));
+    const feed = pend.concat(base);
+    return S.expanded[pid] && S.all[pid] ? feed : feed.slice(0, 3);
+  }
+
+  /* ── rendering ───────────────────────────────────────────────── */
+  function itemHtml(u, i){
+    const text = clean(u.text_body);
+    const long = text.length > 260 || (text.match(/\n/g) || []).length > 3;
+    const who = u.creator && u.creator.name ? u.creator.name : 'Most recent update';
+    const when = u.pending ? 'Just now' : (u.created_at ? fmtWhen(u.created_at) : '');
+    const ini = initials(u.creator && u.creator.name);
+    const avatar = ini
+        ? `<span class="rcu-avatar" style="--av:${avColor(u.creator.name)}" aria-hidden="true">${esc(ini)}</span>`
+        : `<span class="rcu-avatar" aria-hidden="true">${ICON_POST}</span>`;
+    // "New" marks the newest update when it was posted in the last 24 hours.
+    const badge = i === 0 && (u.pending || isRecent(u.created_at)) ? '<span class="rcu-badge is-new">New</span>' : '';
+    return `<li class="rcu-item${u.pending ? ' is-pending' : ''}">
+      ${avatar}
+      <div>
+        <div class="rcu-meta"><span class="rcu-author">${esc(who)}</span>${badge}${when ? `<span class="rcu-time"${u.created_at && !u.pending ? ` title="${esc(fmtFull(u.created_at))}"` : ''}>${esc(when)}</span>` : ''}</div>
+        <div class="rcu-body${long ? ' is-clamped' : ''}">${esc(text)}</div>
+        ${long ? `<button type="button" class="rcu-link" data-rcu="more" aria-expanded="false">Show more</button>` : ''}
+      </div>
+    </li>`;
+  }
+
+  // "(3+)" while only the newest 3 are known, the real total once View All has run.
+  function countLabel(pid, c){
+    if(S.all[pid]) return '(' + (S.all[pid].length + (S.pending[pid] || []).length) + ')';
+    const n = feedFor(pid, c).length;
+    if(!n) return '';
+    return '(' + n + (S.hasLoad && (S.loaded[pid] || []).length >= 3 ? '+' : '') + ')';
+  }
+
+  function listHtml(pid, c){
+    const feed = feedFor(pid, c);
+    if(!feed.length) return '<div class="rcu-empty">No updates yet.</div>';
+    const items = feed.map(itemHtml).join('');
+    let foot = '';
+    if(S.expanded[pid]){
+      foot = `<button type="button" class="rcu-link" data-rcu="fewer">Show Fewer</button>`;
+    } else if(S.loadingAll[pid]){
+      foot = `<span class="rcu-foot-note">Loading all updates…</span>`;
+    } else if(S.allError[pid]){
+      foot = `<span class="rcu-foot-note rcu-error">Couldn’t load all updates.</span> <button type="button" class="rcu-link" data-rcu="all">Try again</button>`;
+    } else if(S.hasLoad && (S.loaded[pid] || []).length >= 3 && !(S.all[pid] && S.all[pid].length <= 3)){
+      foot = `<button type="button" class="rcu-link" data-rcu="all">View All Updates</button>`;
+    }
+    return `<ul class="rcu-list">${items}</ul>${foot ? `<div class="rcu-foot">${foot}</div>` : ''}`;
+  }
+
+  function composerHtml(pid){
+    const tray = getTray();
+    if(tray && String(tray.pid) === String(pid) && document.getElementById('rcuTray')?.classList.contains('is-open')){
+      return `<div class="rcu-composer is-inpop"><div class="rcu-inpop"><span>You’re writing this update in the pop-out window.</span><button type="button" class="rcu-btn" data-rcu="popin">Bring It Back Here</button></div></div>`;
+    }
+    const draft = getDraft(pid);
+    const posting = !!S.posting[pid];
+    return `<div class="rcu-composer${draft ? ' is-open' : ''}">
+      <label class="sr-only" for="rcu-in-${esc(pid)}" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Write an update</label>
+      <textarea id="rcu-in-${esc(pid)}" class="rcu-input" data-rcu-input placeholder="Write an update…" ${posting ? 'disabled' : ''}>${esc(draft)}</textarea>
+      <div class="rcu-actions">
+        <span class="rcu-status" aria-live="polite">${draft ? statusHtml() : ''}</span>
+        <button type="button" class="rcu-btn" data-rcu="discard">${draft ? 'Discard' : 'Cancel'}</button>
+        <button type="button" class="rcu-btn is-brand" data-rcu="save" ${draft && !posting ? '' : 'disabled'}>${posting ? 'Saving…' : 'Save Update'}</button>
+      </div>
+    </div>`;
+  }
+
+  window.rcuCardHtml = function(c){
+    const pid = String(c && c.pulseId != null ? c.pulseId : '');
+    return `<div class="rcu-card" data-rcu-pid="${esc(pid)}">
+      <div class="ms-card-header">
+        <span class="ms-card-icon">${ICON_POST}</span>
+        <h2 class="ms-card-title">Updates <span class="rcu-count">${esc(countLabel(pid, c))}</span></h2>
+        <button type="button" class="rcu-btn rcu-head-new" data-rcu="new">${ICON_ADD}New Update</button>
+        <button type="button" class="rcu-icon-btn rcu-head-pop" data-rcu="popout" title="Pop out, so you can move around the file while you write" aria-label="Pop out">${ICON_POP}</button>
+      </div>
+      ${composerHtml(pid)}
+      <div class="rcu-feed">${listHtml(pid, c)}</div>
+    </div>`;
+  };
+
+  function cardsFor(pid){ return Array.from(document.querySelectorAll('.rcu-card[data-rcu-pid="' + CSS.escape(String(pid)) + '"]')); }
+  function refreshFeed(pid){ const c = findContact(pid); cardsFor(pid).forEach(card => { const f = card.querySelector('.rcu-feed'); if(f) f.innerHTML = listHtml(pid, c); const n = card.querySelector('.rcu-count'); if(n) n.textContent = countLabel(pid, c); }); }
+  function statusHtml(){ return ICON_CHECK + 'Draft saved'; }
+  function refreshComposer(pid, focus){
+    cardsFor(pid).forEach(card => {
+      const old = card.querySelector('.rcu-composer'); if(!old) return;
+      const tmp = document.createElement('div'); tmp.innerHTML = composerHtml(pid);
+      old.replaceWith(tmp.firstElementChild);
+      const ta = card.querySelector('[data-rcu-input]');
+      if(ta){ autosize(ta); if(focus){ ta.closest('.rcu-composer').classList.add('is-open'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
+    });
+  }
+  function autosize(ta){
+    if(!ta || ta.closest('.rcu-tray')) return;
+    if(!ta.closest('.rcu-composer.is-open')){ ta.style.height = ''; return; }
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(Math.max(ta.scrollHeight + 2, 120), 360) + 'px';
+  }
+  function syncControls(scope, pid, text){
+    const has = !!(text && text.trim());
+    const save = scope.querySelector('[data-rcu="save"]'); if(save && !S.posting[pid]) save.disabled = !has;
+    const dis = scope.querySelector('[data-rcu="discard"]'); if(dis && !dis.classList.contains('is-confirm')) dis.textContent = has ? 'Discard' : 'Cancel';
+    const st = scope.querySelector('.rcu-status'); if(st) st.innerHTML = has ? statusHtml() : '';
+  }
+
+  /* ── pop-out tray ────────────────────────────────────────────── */
+  function trayEl(){
+    let t = document.getElementById('rcuTray');
+    if(t) return t;
+    t = document.createElement('div');
+    t.id = 'rcuTray'; t.className = 'rcu-tray';
+    t.setAttribute('role', 'dialog'); t.setAttribute('aria-label', 'Write update');
+    t.innerHTML = `<div class="rcu-tray-head" data-rcu="traymin-head">
+        <span class="rcu-tray-icon" aria-hidden="true">${ICON_POST}</span>
+        <div class="rcu-tray-title"><strong>New Update</strong><span>For <b data-rcu-trayname></b></span></div>
+        <button type="button" class="rcu-tray-btn" data-rcu="traymin" title="Minimize" aria-label="Minimize">${ICON_MIN}</button>
+        <button type="button" class="rcu-tray-btn" data-rcu="popin" title="Put back in the card" aria-label="Put back in the card">${ICON_IN}</button>
+        <button type="button" class="rcu-tray-btn" data-rcu="trayclose" title="Close (your draft is kept)" aria-label="Close">${ICON_X}</button>
+      </div>
+      <div class="rcu-tray-body">
+        <textarea class="rcu-input" data-rcu-input data-rcu-tray placeholder="Write an update…"></textarea>
+        <div class="rcu-actions">
+          <span class="rcu-status" aria-live="polite"></span>
+          <button type="button" class="rcu-btn" data-rcu="discard">Cancel</button>
+          <button type="button" class="rcu-btn is-brand" data-rcu="save" disabled>Save Update</button>
+        </div>
+      </div>`;
+    document.body.appendChild(t);
+    t.addEventListener('click', onClick);
+    t.addEventListener('input', onInput);
+    t.addEventListener('keydown', onKey);
+    return t;
+  }
+  function openTray(pid, name, opts){
+    const t = trayEl();
+    t.dataset.pid = String(pid);
+    t.querySelector('[data-rcu-trayname]').textContent = name || 'this contact';
+    const ta = t.querySelector('[data-rcu-tray]');
+    ta.value = getDraft(pid);
+    ta.disabled = !!S.posting[pid];
+    syncControls(t, pid, ta.value);
+    t.classList.add('is-open');
+    t.classList.toggle('is-min', !!(opts && opts.min));
+    setTray({ pid: String(pid), name: name || '', deal: dealId(), min: !!(opts && opts.min) });
+    updateMinBtn(t);
+    refreshComposer(pid);
+    if(!(opts && opts.min) && !(opts && opts.noFocus)) setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
+  }
+  function closeTray(focusCard){
+    const t = document.getElementById('rcuTray'); if(!t) return;
+    const pid = t.dataset.pid;
+    t.classList.remove('is-open', 'is-min');
+    setTray(null);
+    if(pid) refreshComposer(pid, focusCard);
+  }
+  function updateMinBtn(t){
+    const b = t.querySelector('[data-rcu="traymin"]'); const min = t.classList.contains('is-min');
+    b.innerHTML = min ? ICON_UP : ICON_MIN; b.title = min ? 'Expand' : 'Minimize'; b.setAttribute('aria-label', b.title);
+  }
+
+  /* ── saving ──────────────────────────────────────────────────── */
+  async function save(pid, scope){
+    const ta = scope.querySelector('[data-rcu-input]');
+    const text = (ta ? ta.value : getDraft(pid)).trim();
+    if(!text || S.posting[pid]) return;
+    setDraft(pid, ta ? ta.value : text);
+    S.posting[pid] = true;
+    const c = findContact(pid);
+    let ok = false;
+    const btns = document.querySelectorAll('[data-rcu="save"]');
+    const setBusy = busy => {
+      cardsFor(pid).concat(document.getElementById('rcuTray')?.dataset.pid === String(pid) ? [document.getElementById('rcuTray')] : []).forEach(el => {
+        const b = el.querySelector('[data-rcu="save"]'); if(b){ b.disabled = busy || !getDraft(pid); b.textContent = busy ? 'Saving…' : 'Save Update'; }
+        const i = el.querySelector('[data-rcu-input]'); if(i) i.disabled = busy;
+      });
+    };
+    setBusy(true);
+    try {
+      const ids = (typeof getRcIds === 'function') ? getRcIds() : {};
+      const res = await fetch(WRITE_WEBHOOK, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          who: (window.rcWho ? window.rcWho() : ''),
+          type: 'write_update',
+          board_id: (c && c.boardId) || ids.boardId,
+          pulse_id: pid,
+          parent_pulse_id: ids.pulseId,
+          contact_name: c ? c.name : null,
+          note: text,
+          timestamp: new Date().toISOString()
+        })
+      });
+      ok = res.ok;
+    } catch(e){ console.warn('Save update failed:', e); }
+    S.posting[pid] = false;
+    if(ok){
+      (S.pending[pid] = S.pending[pid] || []).unshift({ text, at: Date.now() });
+      setDraft(pid, '');
+      const t = document.getElementById('rcuTray');
+      if(t && t.dataset.pid === String(pid) && t.classList.contains('is-open')){ t.querySelector('[data-rcu-tray]').value = ''; closeTray(false); }
+      refreshComposer(pid);
+      refreshFeed(pid);
+      if(typeof scheduleSilentRefresh === 'function') scheduleSilentRefresh(4000);
+    } else {
+      setBusy(false);
+    }
+    toast(ok ? 'Update saved' : 'Couldn’t save the update. Your draft is kept, try again.', ok);
+  }
+  function toast(msg, ok){
+    const el = document.createElement('div');
+    el.className = 'rc-update-toast ' + (ok ? 'rc-update-toast--success' : 'rc-update-toast--error');
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(() => el.classList.add('rc-update-toast--visible'), 10);
+    setTimeout(() => { el.classList.remove('rc-update-toast--visible'); setTimeout(() => el.remove(), 300); }, ok ? 2600 : 5000);
+  }
+
+  /* ── View all ───────────────────────────────────────────────── */
+  async function viewAll(pid){
+    if(S.all[pid]){ S.expanded[pid] = true; refreshFeed(pid); return; }
+    S.loadingAll[pid] = true; S.allError[pid] = false; refreshFeed(pid);
+    try {
+      const res = await fetch(VIEW_ALL_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pulse_id: pid }) });
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      const data = JSON.parse(await res.text());
+      S.all[pid] = Array.isArray(data.updates) ? data.updates : [];
+      S.expanded[pid] = true;
+    } catch(e){ console.warn('View all updates failed:', e); S.allError[pid] = true; }
+    S.loadingAll[pid] = false;
+    refreshFeed(pid);
+  }
+
+  /* ── events ──────────────────────────────────────────────────── */
+  function pidOf(el){
+    const tray = el.closest('.rcu-tray'); if(tray) return tray.dataset.pid;
+    const card = el.closest('.rcu-card'); return card ? card.dataset.rcuPid : null;
+  }
+  function onInput(e){
+    const ta = e.target.closest('[data-rcu-input]'); if(!ta) return;
+    const pid = pidOf(ta); if(!pid) return;
+    setDraft(pid, ta.value);
+    autosize(ta);
+    syncControls(ta.closest('.rcu-composer, .rcu-tray'), pid, ta.value);
+  }
+  function onKey(e){
+    const ta = e.target.closest('[data-rcu-input]'); if(!ta) return;
+    if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ e.preventDefault(); const pid = pidOf(ta); if(pid) save(pid, ta.closest('.rcu-composer, .rcu-tray')); }
+  }
+  function onFocus(e){
+    const ta = e.target.closest && e.target.closest('.rcu-card [data-rcu-input]'); if(!ta) return;
+    const comp = ta.closest('.rcu-composer');
+    if(!comp.classList.contains('is-open')){ comp.classList.add('is-open'); autosize(ta); }
+  }
+  function onClick(e){
+    const btn = e.target.closest('[data-rcu]'); if(!btn) return;
+    const act = btn.dataset.rcu;
+    const pid = pidOf(btn);
+    const scope = btn.closest('.rcu-composer, .rcu-tray') || (btn.closest('.rcu-card') ? btn.closest('.rcu-card').querySelector('.rcu-composer') : null);
+    if(act === 'more'){
+      const body = btn.previousElementSibling; const open = body.classList.toggle('is-clamped');
+      btn.textContent = open ? 'Show more' : 'Show less'; btn.setAttribute('aria-expanded', open ? 'false' : 'true'); return;
+    }
+    if(!pid) return;
+    if(act === 'all') return viewAll(pid);
+    if(act === 'fewer'){ S.expanded[pid] = false; refreshFeed(pid); return; }
+    if(act === 'save') return save(pid, scope);
+    if(act === 'new'){
+      const t = document.getElementById('rcuTray');
+      if(t && t.classList.contains('is-open') && t.dataset.pid === String(pid)){ closeTray(true); return; }
+      const ta = scope && scope.querySelector('[data-rcu-input]');
+      if(ta){ scope.classList.add('is-open'); autosize(ta); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+      return;
+    }
+    if(act === 'discard'){
+      const ta = scope.querySelector('[data-rcu-input]');
+      const has = ta && ta.value.trim();
+      if(has && !btn.classList.contains('is-confirm')){
+        btn.classList.add('is-confirm'); btn.textContent = 'Discard draft?';
+        clearTimeout(btn._t); btn._t = setTimeout(() => { btn.classList.remove('is-confirm'); btn.textContent = 'Discard'; }, 3000);
+        return;
+      }
+      setDraft(pid, '');
+      if(ta) ta.value = '';
+      if(btn.closest('.rcu-tray')){ closeTray(false); return; }
+      refreshComposer(pid);
+      return;
+    }
+    if(act === 'popout'){
+      const ta = scope && scope.querySelector('[data-rcu-input]'); if(ta) setDraft(pid, ta.value);
+      const c = findContact(pid);
+      openTray(pid, c ? properName(c.name) : '');
+      return;
+    }
+    if(act === 'popin'){ closeTray(true); return; }
+    if(act === 'trayclose'){ closeTray(false); return; }
+    if(act === 'traymin' || (act === 'traymin-head' && btn.closest('.rcu-tray').classList.contains('is-min'))){
+      const t = btn.closest('.rcu-tray'); const min = !t.classList.contains('is-min');
+      t.classList.toggle('is-min', min); updateMinBtn(t);
+      const st = getTray(); if(st){ st.min = min; setTray(st); }
+      if(!min) setTimeout(() => t.querySelector('[data-rcu-tray]').focus(), 30);
+      return;
+    }
+  }
+  document.addEventListener('click', e => { if(e.target.closest('.rcu-card')) onClick(e); });
+  document.addEventListener('input', e => { if(e.target.closest('.rcu-card')) onInput(e); });
+  document.addEventListener('keydown', e => { if(e.target.closest && e.target.closest('.rcu-card')) onKey(e); });
+  document.addEventListener('focusin', onFocus);
+
+  /* Something else on the page (a stage nudge) asks for the update box. */
+  window.rcuOpenComposer = function(detailEl){
+    const ta = detailEl && detailEl.querySelector('.rcu-card [data-rcu-input]');
+    if(ta){ ta.closest('.rcu-composer').classList.add('is-open'); autosize(ta); try { ta.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch(e){} setTimeout(() => ta.focus(), 220); return; }
+    const card = detailEl && detailEl.querySelector('.rcu-card');
+    if(card){ const t = document.getElementById('rcuTray'); if(t && t.classList.contains('is-open')){ t.classList.remove('is-min'); updateMinBtn(t); t.querySelector('[data-rcu-tray]').focus(); } }
+  };
+
+  /* After a record load: size open drafts and bring back a pop-out that was
+     open on this file before the page reloaded or you came back to it. */
+  window.rcuAfterLoad = function(){
+    document.querySelectorAll('.rcu-card [data-rcu-input]').forEach(autosize);
+    if(S.restored) return; S.restored = true;
+    const st = getTray();
+    if(st && st.pid && st.deal === dealId() && getDraft(st.pid)){
+      const c = findContact(st.pid);
+      openTray(st.pid, (c && c.name) || st.name, { min: st.min, noFocus: true });
+    } else if(st && st.deal === dealId()) setTray(null);
+  };
+})();
 </script>
 </body>
 </html>
