@@ -8,7 +8,13 @@
     /* Opened from the Futuristic Workspace (its links end in #ws): lay the page
        out at 90% so more of it fits the workspace panel. Real layout zoom, so
        text stays sharp. Opening it in Monday directly is unchanged. */
-    if (location.hash === "#ws") document.documentElement.style.zoom = "0.9";
+    // Opened inside the Sales Workspace panel: show it slightly smaller than a
+    // full tab, but not too small (97% = the "browser at ~108%" sweet spot).
+    // "#ws=1.02" in the link overrides the size without editing this page.
+    if (/^#ws(=|$)/.test(location.hash)) {
+      var z = parseFloat(location.hash.split("=")[1]);
+      document.documentElement.style.zoom = String(z > 0.5 && z < 1.5 ? z : 0.97);
+    }
   </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
