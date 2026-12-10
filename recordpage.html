@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>
+    /* Loading state from the very first paint: the real page shows, with grey
+       shimmering bands where values are still on their way (see .rc-loading). */
+    document.documentElement.classList.add("rc-loading");
+    /* Opened from the Futuristic Workspace (its links end in #ws): lay the page
+       out at 90% so more of it fits the workspace panel. Real layout zoom, so
+       text stays sharp. Opening it in Monday directly is unchanged. */
+    if (location.hash === "#ws") document.documentElement.style.zoom = "0.9";
+  </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Record Page</title>
@@ -967,29 +976,99 @@
     .sub-tab-pane.active{ display: block; }
     #subpane-confirmed table{ min-width: 1100px; }
 
-    /* ---------- LOADING: skeleton of the page ----------
-       While the record's data is on its way, the page shows a grey shimmering
-       outline of its own layout (the "empty state" most sites use), then fades
-       into the real record. Shown from the first paint, so there is no flash. */
-    #loadingOverlay{
-      position: fixed; inset: 0; background: #fff; overflow: hidden;
-      display: none; z-index: 10000; padding: 28px 40px; animation: fadeIn 0.15s ease;
+    /* ---------- LOADING: grey bands where values are still loading ---------- */
+    @keyframes rcShimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+    html.rc-loading #dpTitle,
+    html.rc-loading .svalue,
+    html.rc-loading #nasValue.nas-empty,
+    html.rc-loading .slds-field .value-text:empty{
+      color: transparent !important; -webkit-text-fill-color: transparent;
+      background: linear-gradient(90deg, #eceef2 25%, #f6f7f9 37%, #eceef2 63%) !important;
+      background-size: 400% 100% !important; animation: rcShimmer 1.4s ease infinite;
+      border-radius: 4px; user-select: none; pointer-events: none;
     }
-    #loadingOverlay[aria-hidden="false"]{ display:block; }
-    .sk{ background: linear-gradient(90deg, #eceef2 25%, #f6f7f9 37%, #eceef2 63%); background-size: 400% 100%;
-         animation: skShimmer 1.4s ease infinite; border-radius: 6px; }
-    @keyframes skShimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
-    @media (prefers-reduced-motion: reduce){ .sk{ animation: none; } }
-    .sk-row{ display: flex; align-items: center; gap: 16px; }
-    .sk-col{ display: flex; flex-direction: column; gap: 10px; }
-    .sk-circle{ width: 48px; height: 48px; border-radius: 50%; flex: 0 0 auto; }
-    .sk-path{ height: 38px; border-radius: 19px; margin-top: 26px; }
-    .sk-panels{ display: grid; grid-template-columns: 3fr 1fr; gap: 20px; margin-top: 26px; }
-    .sk-panel{ height: 180px; border-radius: 16px; }
-    .sk-tabs{ display: flex; gap: 32px; margin-top: 30px; }
-    .sk-next{ height: 88px; border-radius: 10px; margin-top: 22px; }
-    .sk-fields{ display: grid; grid-template-columns: 1fr 1fr; gap: 22px 60px; margin-top: 30px; }
-    .sk-table{ margin-top: 34px; display: flex; flex-direction: column; gap: 14px; }
+    html.rc-loading #dpTitle{ display: inline-block; min-width: min(420px, 60vw); min-height: 0.95em; line-height: 1; }
+    html.rc-loading .svalue{ display: inline-block; min-width: 72px; min-height: 16px; line-height: 16px; }
+    html.rc-loading .snapshotBlock .svalue{ background: linear-gradient(90deg, rgba(255,255,255,.14) 25%, rgba(255,255,255,.28) 37%, rgba(255,255,255,.14) 63%) !important; background-size: 400% 100% !important; }
+    html.rc-loading #nasValue.nas-empty{ display: inline-block; min-width: 260px; min-height: 22px; }
+    html.rc-loading .slds-field .value-text:empty{ display: inline-block; width: 55%; height: 14px; margin-top: 6px; }
+    html.rc-loading .rct-view:empty{
+      display: block; height: 150px; margin: 14px 0;
+      background: linear-gradient(90deg, #eceef2 25%, #f6f7f9 37%, #eceef2 63%); background-size: 400% 100%;
+      animation: rcShimmer 1.4s ease infinite;
+      -webkit-mask: repeating-linear-gradient(#000 0 36px, transparent 36px 50px); mask: repeating-linear-gradient(#000 0 36px, transparent 36px 50px);
+    }
+    html.rc-loading #dpSync{ display: none !important; }      /* one loading state, not two */
+    @media (prefers-reduced-motion: reduce){ html.rc-loading *{ animation: none !important; } }
+    /* The spinner used across the Futuristic Workspace (Salesforce dots). */
+    .ws-spinbox{position:relative;display:inline-block;vertical-align:middle;flex-shrink:0}.ws-spinbox .slds-spinner{z-index:1}.ws-spinbox_xx-small{width:1rem;height:1rem}.ws-spinbox_x-small{width:1.5rem;height:1.5rem}.ws-spinbox_small{width:2rem;height:2rem}.ws-spinbox_medium{width:3rem;height:3rem}.ws-spinbox_large{width:4rem;height:4rem}.slds-spinner_container{position:absolute;top:0;right:0;bottom:0;left:0;z-index:9050;background-color:var(--slds-g-color-neutral-100-opacity-75,rgba(255,255,255,.75));visibility:visible;opacity:1;-webkit-transition:opacity .2s ease,visibility 0s;transition:opacity .2s ease,visibility 0s;-webkit-transition-delay:0s,.3s;transition-delay:0s,.3s}
+.slds-spinner_container.is-hidden{visibility:hidden;opacity:0;-webkit-transition:opacity .2s ease,visibility 0s;transition:opacity .2s ease,visibility 0s;-webkit-transition-delay:0s,0s;transition-delay:0s,0s}
+.slds-spinner_container.hide{display:none}
+.slds-spinner{position:absolute;top:50%;left:50%;z-index:9051;-webkit-transform:translate(-50%,-50%) rotate(90deg);transform:translate(-50%,-50%) rotate(90deg)}
+.slds-spinner_inline{position:relative;top:auto;left:auto;right:auto;bottom:auto;-webkit-transform:none;transform:none}
+.slds-spinner,.slds-spinner__dot-a,.slds-spinner__dot-b{-webkit-transform-origin:50% 50%;transform-origin:50% 50%;will-change:transform}
+.slds-spinner__dot-a,.slds-spinner__dot-b{position:absolute;top:0;left:0;width:100%}
+.slds-spinner:after,.slds-spinner:before,.slds-spinner__dot-a:after,.slds-spinner__dot-a:before,.slds-spinner__dot-b:after,.slds-spinner__dot-b:before{content:"";position:absolute;background:var(--slds-g-color-neutral-base-50,#aeaeae);border-radius:50%;-webkit-animation-duration:1s;animation-duration:1s;-webkit-animation-iteration-count:infinite;animation-iteration-count:infinite;-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}
+.slds-spinner__dot-a{-webkit-transform:rotate(60deg);transform:rotate(60deg)}
+.slds-spinner__dot-b{-webkit-transform:rotate(120deg);transform:rotate(120deg)}
+.slds-spinner:before{-webkit-animation-delay:-.083s;animation-delay:-.083s}
+.slds-spinner__dot-a:before{-webkit-animation-delay:.083s;animation-delay:.083s}
+.slds-spinner__dot-b:before{-webkit-animation-delay:250ms;animation-delay:250ms}
+.slds-spinner:after{-webkit-animation-delay:.416s;animation-delay:.416s}
+.slds-spinner__dot-a:after{-webkit-animation-delay:.583s;animation-delay:.583s}
+.slds-spinner__dot-b:after{-webkit-animation-delay:750ms;animation-delay:750ms}
+.slds-spinner_delayed:before{-webkit-animation-delay:.216s;animation-delay:.216s}
+.slds-spinner_delayed .slds-spinner__dot-a:before{-webkit-animation-delay:.383s;animation-delay:.383s}
+.slds-spinner_delayed .slds-spinner__dot-b:before{-webkit-animation-delay:550ms;animation-delay:550ms}
+.slds-spinner_delayed:after{-webkit-animation-delay:.716s;animation-delay:.716s}
+.slds-spinner_delayed .slds-spinner__dot-a:after{-webkit-animation-delay:.883s;animation-delay:.883s}
+.slds-spinner_delayed .slds-spinner__dot-b:after{-webkit-animation-delay:1.05s;animation-delay:1.05s}
+.slds-spinner--brand .slds-spinner__dot-a:after,.slds-spinner--brand .slds-spinner__dot-a:before,.slds-spinner--brand .slds-spinner__dot-b:after,.slds-spinner--brand .slds-spinner__dot-b:before,.slds-spinner--brand.slds-spinner:after,.slds-spinner--brand.slds-spinner:before,.slds-spinner_brand .slds-spinner__dot-a:after,.slds-spinner_brand .slds-spinner__dot-a:before,.slds-spinner_brand .slds-spinner__dot-b:after,.slds-spinner_brand .slds-spinner__dot-b:before,.slds-spinner_brand.slds-spinner:after,.slds-spinner_brand.slds-spinner:before{background-color:#1b96ff}
+.slds-spinner--inverse .slds-spinner__dot-a:after,.slds-spinner--inverse .slds-spinner__dot-a:before,.slds-spinner--inverse .slds-spinner__dot-b:after,.slds-spinner--inverse .slds-spinner__dot-b:before,.slds-spinner--inverse.slds-spinner:after,.slds-spinner--inverse.slds-spinner:before,.slds-spinner_inverse .slds-spinner__dot-a:after,.slds-spinner_inverse .slds-spinner__dot-a:before,.slds-spinner_inverse .slds-spinner__dot-b:after,.slds-spinner_inverse .slds-spinner__dot-b:before,.slds-spinner_inverse.slds-spinner:after,.slds-spinner_inverse.slds-spinner:before{background-color:var(--slds-g-color-neutral-base-100,#fff)}
+.slds-spinner--xx-small,.slds-spinner_xx-small{width:.5rem}
+.slds-spinner--xx-small.slds-spinner_inline,.slds-spinner_xx-small.slds-spinner_inline{height:.5rem}
+.slds-spinner--xx-small .slds-spinner__dot-a:after,.slds-spinner--xx-small .slds-spinner__dot-a:before,.slds-spinner--xx-small .slds-spinner__dot-b:after,.slds-spinner--xx-small .slds-spinner__dot-b:before,.slds-spinner--xx-small.slds-spinner:after,.slds-spinner--xx-small.slds-spinner:before,.slds-spinner_xx-small .slds-spinner__dot-a:after,.slds-spinner_xx-small .slds-spinner__dot-a:before,.slds-spinner_xx-small .slds-spinner__dot-b:after,.slds-spinner_xx-small .slds-spinner__dot-b:before,.slds-spinner_xx-small.slds-spinner:after,.slds-spinner_xx-small.slds-spinner:before{width:.125rem;height:.125rem}
+.slds-spinner--xx-small .slds-spinner__dot-a:before,.slds-spinner--xx-small .slds-spinner__dot-b:before,.slds-spinner--xx-small.slds-spinner:before,.slds-spinner_xx-small .slds-spinner__dot-a:before,.slds-spinner_xx-small .slds-spinner__dot-b:before,.slds-spinner_xx-small.slds-spinner:before{top:-.0625rem;left:-.0625rem;-webkit-animation-name:dotsBounceBefore-extraExtraSmall;animation-name:dotsBounceBefore-extraExtraSmall}
+.slds-spinner--xx-small .slds-spinner__dot-a:after,.slds-spinner--xx-small .slds-spinner__dot-b:after,.slds-spinner--xx-small.slds-spinner:after,.slds-spinner_xx-small .slds-spinner__dot-a:after,.slds-spinner_xx-small .slds-spinner__dot-b:after,.slds-spinner_xx-small.slds-spinner:after{top:-.0625rem;right:-.0625rem;-webkit-animation-name:dotsBounceAfter-extraExtraSmall;animation-name:dotsBounceAfter-extraExtraSmall}
+@keyframes dotsBounceBefore-extraExtraSmall{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}60%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-animation-timing-function:cubic-bezier(.275,.0425,.34,.265);animation-timing-function:cubic-bezier(.275,.0425,.34,.265)}80%{-webkit-transform:translate3d(-.125rem,0,0);transform:translate3d(-.125rem,0,0);-webkit-animation-timing-function:cubic-bezier(0,.555,.35,.715);animation-timing-function:cubic-bezier(0,.555,.35,.715)}100%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}
+@keyframes dotsBounceAfter-extraExtraSmall{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}60%{-webkit-animation-timing-function:cubic-bezier(.275,.0425,.34,.265);animation-timing-function:cubic-bezier(.275,.0425,.34,.265);-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}80%{-webkit-animation-timing-function:cubic-bezier(0,.555,.35,.715);animation-timing-function:cubic-bezier(0,.555,.35,.715);-webkit-transform:translate3d(.125rem,0,0);transform:translate3d(.125rem,0,0)}100%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}
+.slds-spinner--x-small,.slds-spinner_x-small{width:1rem}
+.slds-spinner--x-small.slds-spinner_inline,.slds-spinner_x-small.slds-spinner_inline{height:1rem}
+.slds-spinner--x-small .slds-spinner__dot-a:after,.slds-spinner--x-small .slds-spinner__dot-a:before,.slds-spinner--x-small .slds-spinner__dot-b:after,.slds-spinner--x-small .slds-spinner__dot-b:before,.slds-spinner--x-small.slds-spinner:after,.slds-spinner--x-small.slds-spinner:before,.slds-spinner_x-small .slds-spinner__dot-a:after,.slds-spinner_x-small .slds-spinner__dot-a:before,.slds-spinner_x-small .slds-spinner__dot-b:after,.slds-spinner_x-small .slds-spinner__dot-b:before,.slds-spinner_x-small.slds-spinner:after,.slds-spinner_x-small.slds-spinner:before{width:.25rem;height:.25rem}
+.slds-spinner--x-small .slds-spinner__dot-a:before,.slds-spinner--x-small .slds-spinner__dot-b:before,.slds-spinner--x-small.slds-spinner:before,.slds-spinner_x-small .slds-spinner__dot-a:before,.slds-spinner_x-small .slds-spinner__dot-b:before,.slds-spinner_x-small.slds-spinner:before{top:-.125rem;left:-.125rem;-webkit-animation-name:dotsBounceBefore-extraSmall;animation-name:dotsBounceBefore-extraSmall}
+.slds-spinner--x-small .slds-spinner__dot-a:after,.slds-spinner--x-small .slds-spinner__dot-b:after,.slds-spinner--x-small.slds-spinner:after,.slds-spinner_x-small .slds-spinner__dot-a:after,.slds-spinner_x-small .slds-spinner__dot-b:after,.slds-spinner_x-small.slds-spinner:after{top:-.125rem;right:-.125rem;-webkit-animation-name:dotsBounceAfter-extraSmall;animation-name:dotsBounceAfter-extraSmall}
+@keyframes dotsBounceBefore-extraSmall{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}60%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-animation-timing-function:cubic-bezier(.55,.085,.68,.53);animation-timing-function:cubic-bezier(.55,.085,.68,.53)}80%{-webkit-transform:translate3d(-.25rem,0,0);transform:translate3d(-.25rem,0,0);-webkit-animation-timing-function:cubic-bezier(0,1.11,.7,1.43);animation-timing-function:cubic-bezier(0,1.11,.7,1.43)}100%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}
+@keyframes dotsBounceAfter-extraSmall{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}60%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-animation-timing-function:cubic-bezier(.55,.085,.68,.53);animation-timing-function:cubic-bezier(.55,.085,.68,.53)}80%{-webkit-transform:translate3d(.25rem,0,0);transform:translate3d(.25rem,0,0);-webkit-animation-timing-function:cubic-bezier(0,1.11,.7,1.43);animation-timing-function:cubic-bezier(0,1.11,.7,1.43)}100%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}
+.slds-spinner--small,.slds-spinner_small{width:1.25rem}
+.slds-spinner--small.slds-spinner_inline,.slds-spinner_small.slds-spinner_inline{height:1.25rem}
+.slds-spinner--small .slds-spinner__dot-a:after,.slds-spinner--small .slds-spinner__dot-a:before,.slds-spinner--small .slds-spinner__dot-b:after,.slds-spinner--small .slds-spinner__dot-b:before,.slds-spinner--small.slds-spinner:after,.slds-spinner--small.slds-spinner:before,.slds-spinner_small .slds-spinner__dot-a:after,.slds-spinner_small .slds-spinner__dot-a:before,.slds-spinner_small .slds-spinner__dot-b:after,.slds-spinner_small .slds-spinner__dot-b:before,.slds-spinner_small.slds-spinner:after,.slds-spinner_small.slds-spinner:before{width:.25rem;height:.25rem}
+.slds-spinner--small .slds-spinner__dot-a:before,.slds-spinner--small .slds-spinner__dot-b:before,.slds-spinner--small.slds-spinner:before,.slds-spinner_small .slds-spinner__dot-a:before,.slds-spinner_small .slds-spinner__dot-b:before,.slds-spinner_small.slds-spinner:before{top:-.125rem;left:-.125rem;-webkit-animation-name:dotsBounceBefore-small;animation-name:dotsBounceBefore-small}
+.slds-spinner--small .slds-spinner__dot-a:after,.slds-spinner--small .slds-spinner__dot-b:after,.slds-spinner--small.slds-spinner:after,.slds-spinner_small .slds-spinner__dot-a:after,.slds-spinner_small .slds-spinner__dot-b:after,.slds-spinner_small.slds-spinner:after{top:-.125rem;right:-.125rem;-webkit-animation-name:dotsBounceAfter-small;animation-name:dotsBounceAfter-small}
+@keyframes dotsBounceBefore-small{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}60%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-animation-timing-function:cubic-bezier(.55,.085,.68,.53);animation-timing-function:cubic-bezier(.55,.085,.68,.53)}80%{-webkit-transform:translate3d(-.375rem,0,0);transform:translate3d(-.375rem,0,0);-webkit-animation-timing-function:cubic-bezier(0,1.11,.7,1.43);animation-timing-function:cubic-bezier(0,1.11,.7,1.43)}100%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}
+@keyframes dotsBounceAfter-small{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}60%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-animation-timing-function:cubic-bezier(.55,.085,.68,.53);animation-timing-function:cubic-bezier(.55,.085,.68,.53)}80%{-webkit-transform:translate3d(.375rem,0,0);transform:translate3d(.375rem,0,0);-webkit-animation-timing-function:cubic-bezier(0,1.11,.7,1.43);animation-timing-function:cubic-bezier(0,1.11,.7,1.43)}100%{-webkit-transform:translateX(0);transform:translateX(0)}}
+.slds-spinner--medium,.slds-spinner_medium{width:2rem}
+.slds-spinner--medium.slds-spinner_inline,.slds-spinner_medium.slds-spinner_inline{height:2rem}
+.slds-spinner--medium .slds-spinner__dot-a:after,.slds-spinner--medium .slds-spinner__dot-a:before,.slds-spinner--medium .slds-spinner__dot-b:after,.slds-spinner--medium .slds-spinner__dot-b:before,.slds-spinner--medium.slds-spinner:after,.slds-spinner--medium.slds-spinner:before,.slds-spinner_medium .slds-spinner__dot-a:after,.slds-spinner_medium .slds-spinner__dot-a:before,.slds-spinner_medium .slds-spinner__dot-b:after,.slds-spinner_medium .slds-spinner__dot-b:before,.slds-spinner_medium.slds-spinner:after,.slds-spinner_medium.slds-spinner:before{width:.5rem;height:.5rem}
+.slds-spinner--medium .slds-spinner__dot-a:before,.slds-spinner--medium .slds-spinner__dot-b:before,.slds-spinner--medium.slds-spinner:before,.slds-spinner_medium .slds-spinner__dot-a:before,.slds-spinner_medium .slds-spinner__dot-b:before,.slds-spinner_medium.slds-spinner:before{-webkit-animation-name:dotsBounceBefore-medium;animation-name:dotsBounceBefore-medium;top:-.25rem;left:-.25rem}
+.slds-spinner--medium .slds-spinner__dot-a:after,.slds-spinner--medium .slds-spinner__dot-b:after,.slds-spinner--medium.slds-spinner:after,.slds-spinner_medium .slds-spinner__dot-a:after,.slds-spinner_medium .slds-spinner__dot-b:after,.slds-spinner_medium.slds-spinner:after{-webkit-animation-name:dotsBounceAfter-medium;animation-name:dotsBounceAfter-medium;top:-.25rem;right:-.25rem}
+@keyframes dotsBounceBefore-medium{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}60%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-animation-timing-function:cubic-bezier(.55,.085,.68,.53);animation-timing-function:cubic-bezier(.55,.085,.68,.53)}80%{-webkit-transform:translate3d(-.5rem,0,0);transform:translate3d(-.5rem,0,0);-webkit-animation-timing-function:cubic-bezier(0,1.11,.7,1.43);animation-timing-function:cubic-bezier(0,1.11,.7,1.43)}100%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}}
+@keyframes dotsBounceAfter-medium{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}60%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-animation-timing-function:cubic-bezier(.55,.085,.68,.53);animation-timing-function:cubic-bezier(.55,.085,.68,.53)}80%{-webkit-transform:translate3d(.5rem,0,0);transform:translate3d(.5rem,0,0);-webkit-animation-timing-function:cubic-bezier(0,1.11,.7,1.43);animation-timing-function:cubic-bezier(0,1.11,.7,1.43)}100%{-webkit-transform:translateX(0);transform:translateX(0)}}
+.slds-spinner--large,.slds-spinner_large{width:2.75rem}
+.slds-spinner--large.slds-spinner_inline,.slds-spinner_large.slds-spinner_inline{height:2.75rem}
+.slds-spinner--large .slds-spinner__dot-a:after,.slds-spinner--large .slds-spinner__dot-a:before,.slds-spinner--large .slds-spinner__dot-b:after,.slds-spinner--large .slds-spinner__dot-b:before,.slds-spinner--large.slds-spinner:after,.slds-spinner--large.slds-spinner:before,.slds-spinner_large .slds-spinner__dot-a:after,.slds-spinner_large .slds-spinner__dot-a:before,.slds-spinner_large .slds-spinner__dot-b:after,.slds-spinner_large .slds-spinner__dot-b:before,.slds-spinner_large.slds-spinner:after,.slds-spinner_large.slds-spinner:before{width:.625rem;height:.625rem}
+.slds-spinner--large .slds-spinner__dot-a:before,.slds-spinner--large .slds-spinner__dot-b:before,.slds-spinner--large.slds-spinner:before,.slds-spinner_large .slds-spinner__dot-a:before,.slds-spinner_large .slds-spinner__dot-b:before,.slds-spinner_large.slds-spinner:before{-webkit-animation-name:dotsBounceBefore-medium;animation-name:dotsBounceBefore-medium;top:-.3125rem;left:-.3125rem}
+.slds-spinner--large .slds-spinner__dot-a:after,.slds-spinner--large .slds-spinner__dot-b:after,.slds-spinner--large.slds-spinner:after,.slds-spinner_large .slds-spinner__dot-a:after,.slds-spinner_large .slds-spinner__dot-b:after,.slds-spinner_large.slds-spinner:after{-webkit-animation-name:dotsBounceAfter-medium;animation-name:dotsBounceAfter-medium;top:-.3125rem;right:-.3125rem}
+@keyframes dotsBounceBefore-large{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}60%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-animation-timing-function:cubic-bezier(.55,.085,.68,.53);animation-timing-function:cubic-bezier(.55,.085,.68,.53)}80%{-webkit-transform:translate3d(-.75rem,0,0);transform:translate3d(-.75rem,0,0);-webkit-animation-timing-function:cubic-bezier(0,1.11,.7,1.43);animation-timing-function:cubic-bezier(0,1.11,.7,1.43)}100%{-webkit-transform:translateX(0);transform:translateX(0)}}
+@keyframes dotsBounceAfter-large{0%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0)}60%{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);-webkit-animation-timing-function:cubic-bezier(.55,.085,.68,.53);animation-timing-function:cubic-bezier(.55,.085,.68,.53)}80%{-webkit-transform:translate3d(.75rem,0,0);transform:translate3d(.75rem,0,0);-webkit-animation-timing-function:cubic-bezier(0,1.11,.7,1.43);animation-timing-function:cubic-bezier(0,1.11,.7,1.43)}100%{-webkit-transform:translateX(0);transform:translateX(0)}}
+.slds-file :not(:only-child) .slds-spinner,.slds-image :not(:only-child) .slds-spinner{top:45%}
+    /* ---------- LOADING OVERLAY ---------- */
+    #loadingOverlay{
+      position: fixed; inset: 0; background: rgba(243,244,246,.85);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 10000; padding: 24px; animation: fadeIn 0.15s ease;
+    }
+    #loadingOverlay[aria-hidden="false"]{ display:flex; }
     #loadingOverlay.fade-out{ animation: fadeOut 0.5s ease forwards; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
@@ -6454,15 +6533,14 @@
 <body>
 
 
-  <div id="loadingOverlay" aria-hidden="false" role="status" aria-live="polite" aria-label="Loading record">
-    <div class="sk-row"><div class="sk sk-circle"></div>
-      <div class="sk-col" style="flex:1"><div class="sk" style="width:70px;height:12px"></div><div class="sk" style="width:min(460px,60%);height:24px"></div></div></div>
-    <div class="sk sk-path"></div>
-    <div class="sk-panels"><div class="sk sk-panel"></div><div class="sk sk-panel"></div></div>
-    <div class="sk-tabs"><div class="sk" style="width:130px;height:16px"></div><div class="sk" style="width:80px;height:16px"></div><div class="sk" style="width:90px;height:16px"></div></div>
-    <div class="sk sk-next"></div>
-    <div class="sk-fields"><div class="sk-col"><div class="sk" style="width:90px;height:11px"></div><div class="sk" style="width:55%;height:16px"></div></div><div class="sk-col"><div class="sk" style="width:90px;height:11px"></div><div class="sk" style="width:40%;height:16px"></div></div><div class="sk-col"><div class="sk" style="width:90px;height:11px"></div><div class="sk" style="width:62%;height:16px"></div></div><div class="sk-col"><div class="sk" style="width:90px;height:11px"></div><div class="sk" style="width:35%;height:16px"></div></div><div class="sk-col"><div class="sk" style="width:90px;height:11px"></div><div class="sk" style="width:48%;height:16px"></div></div><div class="sk-col"><div class="sk" style="width:90px;height:11px"></div><div class="sk" style="width:58%;height:16px"></div></div><div class="sk-col"><div class="sk" style="width:90px;height:11px"></div><div class="sk" style="width:30%;height:16px"></div></div><div class="sk-col"><div class="sk" style="width:90px;height:11px"></div><div class="sk" style="width:44%;height:16px"></div></div></div>
-    <div class="sk-table"><div class="sk" style="height:40px"></div><div class="sk" style="height:34px"></div><div class="sk" style="height:34px"></div><div class="sk" style="height:34px"></div></div>
+  <div id="loadingOverlay" aria-hidden="true">
+    <div class="loadingCard" role="status" aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <div class="loadingText">
+        <div class="loadingTitle">Loading record…</div>
+        <div class="loadingSub">Fetching data from Monday.com</div>
+      </div>
+    </div>
   </div>
 
   <div id="ownershipConfetti" aria-hidden="true"></div>
@@ -7901,33 +7979,33 @@
 
     document.getElementById("btnRefresh").addEventListener("click", ()=>{ fetchDataFromMake(); });
 
-    /* Loading: on the first load the page shows its skeleton (visible from the
-       first paint) until the record's data lands, then fades into the record.
-       Later loads (the Refresh button) keep the record on screen and show only
-       a small "Loading record…" pill at the top. */
+    /* Loading: on the first load the real page shows straight away with grey
+       shimmering bands where values are still loading (html.rc-loading). Later
+       loads (Refresh) show a small "Loading record…" pill instead. */
     let __rcLoadedOnce = false;
     function rcLoadPill(on){
       let pill = document.getElementById('rcLoadPill');
       if(on && !pill){
         pill = document.createElement('div'); pill.id = 'rcLoadPill';
         pill.setAttribute('role', 'status'); pill.setAttribute('aria-live', 'polite');
-        pill.innerHTML = '<span class="rcLoadPill-spin" aria-hidden="true"></span>Loading record…';
+        pill.innerHTML = '<span class="ws-spinbox ws-spinbox_xx-small" aria-hidden="true"><div class="slds-spinner slds-spinner_brand slds-spinner_xx-small"><div class="slds-spinner__dot-a"></div><div class="slds-spinner__dot-b"></div></div></span>Loading record…';
         document.body.appendChild(pill);
       }
       if(pill) pill.classList.toggle('is-on', !!on);
     }
     function rcFadeOverlay(){ const o=document.getElementById("loadingOverlay"); if(!o || o.getAttribute("aria-hidden")==="true") return; o.classList.add('fade-out'); setTimeout(()=>{o.setAttribute("aria-hidden","true");o.classList.remove('fade-out');},300); }
     function showLoading(){
-      if(!__rcLoadedOnce){
-        const o=document.getElementById("loadingOverlay"); if(o){o.setAttribute("aria-hidden","false");o.classList.remove('fade-out');}
-        rcLoadPill(false);
-      } else {
-        rcLoadPill(true);
-      }
+      // First load: the page is already showing its grey bands (html.rc-loading).
+      // Later loads (Refresh) keep the record on screen with a small pill.
+      if(__rcLoadedOnce) rcLoadPill(true);
     }
-    function hideLoading(){ __rcLoadedOnce = true; rcFadeOverlay(); rcLoadPill(false); }
-    // Safety net: the skeleton never stays up longer than 25s, even if the data request hangs.
-    setTimeout(() => { if(!__rcLoadedOnce) rcFadeOverlay(); }, 25000);
+    function hideLoading(){
+      __rcLoadedOnce = true;
+      document.documentElement.classList.remove("rc-loading");
+      rcFadeOverlay(); rcLoadPill(false);
+    }
+    // Safety net: the bands never stay longer than 25s, even if the data request hangs.
+    setTimeout(() => { if(!__rcLoadedOnce) document.documentElement.classList.remove("rc-loading"); }, 25000);
     function startOfDay(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
 
     function parseFlexibleDate(input){
