@@ -6534,6 +6534,104 @@
     @media (max-width: 640px) { .rcu-tray, body:has(#rcmsgTray.is-open) .rcu-tray { right: 12px; width: calc(100vw - 24px); } }
     @media (prefers-reduced-motion: reduce) { .rcu-input, .rcu-btn { transition: none; } }
   </style>
+
+  <style id="rcLeftPanelV1">
+    /* ══════════════════════════════════════════════════════
+       CONTACT VIEW LEFT PANEL — SLDS 2 Cosmos "V1: spacing rhythm"
+       One container. No section bars, boxes or section dividers:
+       sections are grouped by spacing (tight inside, 40px between),
+       20px titles and a round collapse button on the right.
+       The only lines are the rules under each record field.
+       ══════════════════════════════════════════════════════ */
+    /* Two flat white cards on the gray page (same 12px corners and 16px gap as the right column):
+       1) the path card: deal path with Path to Close as its guidance (Salesforce path-card style)
+       2) the record card: Lead Details and Contact Info */
+    .rc-record-left-panel { background: transparent; border-radius: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+    .rc-left-card { background: var(--slds-g-color-surface-container-1, #fff); border-radius: 12px; padding: 20px 24px 24px; }
+    .rc-left-card--top { padding: 16px 24px; }
+    .rc-left-card--top:has(.ptc-heir:not(.collapsed)) { padding-bottom: 20px; }
+    .rc-pathrow { display: flex; align-items: center; gap: 16px; }
+    .rc-pathrow > .ls-chevron-inner { flex: 1 1 auto; min-width: 0; padding: 0; margin: 0; }
+    .rc-left-card--top { padding: 20px 24px; }
+    .rc-record-left-panel .rc-section-block { margin: 40px 0 0; }
+    .rc-left-card--record > .rc-section-block:first-child { margin-top: 0; }
+    /* Breathing room between a section title and its first fields */
+    .rc-record-left-panel .rc-section-header { margin-bottom: 12px; }
+    .rc-record-left-panel .rc-section-block.collapsed .rc-section-header { margin-bottom: 0; }
+
+    /* Section header */
+    .rc-record-left-panel .rc-section-header {
+      background: none; border: 0; border-radius: 0; margin-top: 0; padding: 0;
+      min-height: 32px; display: flex; align-items: center; gap: 12px;
+    }
+    .rc-record-left-panel .rc-section-header-title {
+      font-size: 20px; font-weight: 400; line-height: 1.25; color: var(--slds-g-color-on-surface-3, #03234d);
+    }
+    .rc-record-left-panel .rc-section-header > .rc-chevron-icon,
+    .rc-record-left-panel .ptc-toggle {
+      order: 9; flex: 0 0 32px; width: 32px; height: 32px; box-sizing: border-box; margin-left: auto;
+      border: 1px solid var(--slds-g-color-border-1, #c9c9c9); border-radius: 50%;
+      background: var(--slds-g-color-surface-container-1, #fff); color: var(--slds-g-color-accent-2, #0250d9);
+      transition: background .12s ease;
+    }
+    .rc-record-left-panel .rc-section-header > .rc-chevron-icon { padding: 9px; }
+    .rc-record-left-panel .rc-section-header:hover > .rc-chevron-icon,
+    .rc-record-left-panel .ptc-toggle:hover { background: var(--slds-g-color-surface-container-2, #f3f3f3); }
+    .rc-record-left-panel .ptc-toggle { padding: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .rc-record-left-panel .ptc-toggle .rc-chevron-icon { width: 14px; height: 14px; color: inherit; }
+    .rc-record-left-panel .ptc-toggle:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--slds-g-color-accent-1, #066afe); }
+    .rc-record-left-panel .ptc-toggle[aria-expanded="false"] .rc-chevron-icon { transform: rotate(-90deg); }
+    .rc-pathrow .ptc-toggle { order: 0; margin: 0; }
+    /* Path to Close = the path's guidance: small header, no own collapse button, hidden when folded */
+    .rc-left-card--top .ptc-heir { margin: 16px 0 0; }
+    .rc-left-card--top .ptc-heir.collapsed { display: none; }
+    .rc-left-card--top .ptc-hdr { min-height: 24px; margin-bottom: 8px; }
+    .rc-left-card--top .ptc-head__line { min-height: 24px; }
+    .rc-left-card--top .ptc-head .rc-section-header-title { font-size: 17px; font-weight: 400; }
+    .rc-left-card--top .ptc-links { min-height: 24px; gap: 16px; }
+
+    /* Record fields: label 12px gray, value 14px, one rule under each */
+    .rc-record-left-panel .rc-section-body { padding: 0; }
+    .rc-record-left-panel .rc-row { gap: 32px; }
+    .rc-record-left-panel .rc-field { padding: 6px 0 0; }
+    .rc-record-left-panel .rc-section-header + .rc-section-body > .rc-row:first-child > .rc-field { padding-top: 0; }
+    .rc-record-left-panel .rc-field-inner { gap: 1px; padding-bottom: 5px; border-bottom: 1px solid #ebedf0; } /* same rule color as the main record view */
+    .rc-record-left-panel .rc-field:empty { padding: 0; }
+    .rc-record-left-panel .rc-label { font-size: 12px; line-height: 1.4; color: var(--slds-g-color-on-surface-1, #5c5c5c); margin: 0; }
+    .rc-record-left-panel .rc-value { font-size: 14px; line-height: 1.45; color: #080707; } /* same value color as the main record view */
+    .rc-record-left-panel .rc-field--key .rc-value { font-weight: 400; color: #080707; }
+    /* Address on one line (the stored value and the editor keep any line breaks) */
+    .rc-record-left-panel .rc-editable[data-edit-field="address"] { max-width: 100%; min-width: 0; }
+    .rc-record-left-panel .rc-editable[data-edit-field="address"] .rc-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+    /* Path to Close header: title + verdict badge, count line, Regenerate link, collapse button */
+    .rc-record-left-panel .ptc-hdr { align-items: center; }
+    .rc-record-left-panel .ptc-head { flex: 1 1 auto; min-width: 0; }
+    .rc-record-left-panel .ptc-head__line { display: flex; align-items: center; gap: 12px; min-height: 32px; flex-wrap: wrap; }
+    .rc-record-left-panel .ptc-head .rc-section-header-title { flex: 0 1 auto; }
+    .rc-record-left-panel .ptc-count { display: none; }
+    .rc-record-left-panel .ptc-ov {
+      display: inline-block; margin: 0; padding: 0 8px; height: auto; line-height: 20px; border-radius: var(--slds-g-radius-border-1, 4px);
+      font-size: 12px; font-weight: 400; white-space: nowrap; background: var(--slds-g-color-surface-3, #e5e5e5); color: var(--slds-g-color-on-surface-2, #2e2e2e);
+    }
+    .rc-record-left-panel .ptc-ov.is-positive { background: var(--slds-g-color-palette-teal-90, #acf3e4); color: var(--slds-g-color-success-1, #056764); }
+    .rc-record-left-panel .ptc-ov.is-mixed    { background: var(--slds-g-color-palette-orange-90, #fedfd0); color: var(--slds-g-color-warning-1, #8c4b02); }
+    .rc-record-left-panel .ptc-ov.is-negative { background: var(--slds-g-color-palette-pink-90, #fddde3); color: var(--slds-g-color-error-1, #b60554); }
+    .rc-record-left-panel .ptc-links { margin-left: auto; min-height: 32px; display: inline-flex; align-items: center; }
+    .rc-record-left-panel .ptc-links + .ptc-toggle { margin-left: 16px; }
+    .rc-record-left-panel .ptc-regen { font-size: 13px; color: var(--slds-g-color-palette-purple-30, #481a54); text-decoration: underline; }
+    .rc-record-left-panel .ptc-regen:hover { text-decoration: underline; }
+
+    /* Path to Close indicators: one value each, no rules, View All centered underneath */
+    .rc-record-left-panel .ptc-heir .ptc-heir-body { padding-top: 0; }
+    .rc-record-left-panel .ptc-heir .rc-field.hp-field { padding: 8px 0 0; }
+    .rc-record-left-panel .ptc-heir .rc-row + .rc-row .rc-field { padding-top: 16px; }
+    .rc-record-left-panel .ptc-heir .rc-field-inner { border-bottom: 0; padding-bottom: 0; justify-content: flex-start; }
+    .rc-record-left-panel .ptc-heir .hp-text.rc-value { font-size: 15px; line-height: 1.45; color: var(--slds-g-color-on-surface-3, #03234d); }
+    .rc-record-left-panel .ptc-sig.is-positive { color: var(--slds-g-color-success-1, #056764); }
+    .rc-record-left-panel .ptc-sig.is-negative { color: var(--slds-g-color-error-1, #b60554); }
+    .rc-record-left-panel .ptc-links .ptc-link { font-size: 13px; }
+  </style>
 </head>
 
 <body>
@@ -12022,7 +12120,8 @@
 
         <div class="rc-record-body">
           <div class="rc-record-left-panel">
-          <div class="ls-chevron-inner">${rcBuildChevronTrack(c.status, c)}</div>
+          <div class="rc-left-card rc-left-card--top"><div class="rc-pathrow"><div class="ls-chevron-inner">${rcBuildChevronTrack(c.status, c)}</div></div></div>
+          <div class="rc-left-card rc-left-card--record">
 
           <div class="rc-section-block">
             <div class="rc-section-header" onclick="this.closest('.rc-section-block').classList.toggle('collapsed')">
@@ -12108,6 +12207,7 @@
               })()}
             </div>
           </div>
+          </div><!-- /rc-left-card--record -->
           </div>
           
           <div class="rc-right-col">
@@ -12165,7 +12265,8 @@
 
         <div class="rc-record-body">
           <div class="rc-record-left-panel">
-          <div class="ls-chevron-inner">${rcBuildChevronTrack(c.status, c)}</div>
+          <div class="rc-left-card rc-left-card--top"><div class="rc-pathrow"><div class="ls-chevron-inner">${rcBuildChevronTrack(c.status, c)}</div></div></div>
+          <div class="rc-left-card rc-left-card--record">
 
           <div class="rc-section-block">
             <div class="rc-section-header" onclick="this.closest('.rc-section-block').classList.toggle('collapsed')">
@@ -12256,6 +12357,7 @@
               </div>
             </div>
           </div>
+          </div><!-- /rc-left-card--record -->
           </div>
           
           <div class="rc-right-col">
@@ -16879,17 +16981,24 @@
     return '';
   }
   // Header summary: more helps than hurts = Overall positive, the reverse = Overall negative, tie = Mixed.
-  function overallSummary(h){
-    if (!h.open || !h.brief) return '';
+  function signalCounts(h){
     let pos = 0, neg = 0;
-    FIELDS.forEach(([k]) => { const s = sigOf(h.brief, k); if (s === 'positive') pos++; if (s === 'negative') neg++; });
+    if (h.open && h.brief) FIELDS.forEach(([k]) => { const s = sigOf(h.brief, k); if (s === 'positive') pos++; if (s === 'negative') neg++; });
+    return { pos, neg };
+  }
+  // Header verdict badge (Cosmos score badge): teal = positive, orange = mixed, pink = negative.
+  function overallSummary(h){
+    const { pos, neg } = signalCounts(h);
     if (!pos && !neg) return '';
     const lean = pos > neg ? 'positive' : neg > pos ? 'negative' : 'mixed';
     const word = { positive: 'Overall positive', negative: 'Overall negative', mixed: 'Mixed' }[lean];
-    const detail = pos + ' helping, ' + neg + ' hurting';
-    const glyph = lean === 'positive' ? '<span class="ptc-sig is-positive" aria-hidden="true">' + ARROW_UP + '</span>'
-                : lean === 'negative' ? '<span class="ptc-sig is-negative" aria-hidden="true">' + ARROW_DN + '</span>' : '';
-    return '<span class="ptc-ov is-' + lean + '" title="' + detail + '">' + glyph + '<span>' + word + '</span><span class="ptc-sr"> (' + detail + ')</span></span>';
+    return '<span class="ptc-ov is-' + lean + '">' + word + '</span>';
+  }
+  // Line under the title: "4 indicators help, 2 hurt"
+  function countsLine(h){
+    const { pos, neg } = signalCounts(h);
+    if (!pos && !neg) return '';
+    return pos + (pos === 1 ? ' indicator helps, ' : ' indicators help, ') + neg + ' hurt';
   }
 
   function valueText(h, key){
@@ -16935,18 +17044,18 @@
   function headerLinks(h){
     if (!h.open) return '';
     const open = !!othersOpen[h.pid];
-    return '<button type="button" class="ptc-link" data-ptc-gen="' + esc(h.pid) + '" title="Have AI re-write this heir\'s Path to Close from the file"><span>' + (h.brief ? 'Regenerate' : 'Generate') + '</span></button>'
-      + '<span class="ptc-sep" aria-hidden="true">•</span>'
-      + '<button type="button" class="ptc-link" data-ptc-more aria-expanded="' + open + '">' + (open ? 'View Less' : 'View All') + '</button>';
+    return '<button type="button" class="ptc-link" data-ptc-more aria-expanded="' + open + '">' + (open ? 'View Less' : 'View All (' + FIELDS.length + ')') + '</button>'
+      + '<button type="button" class="ptc-link ptc-regen" data-ptc-gen="' + esc(h.pid) + '" title="Have AI rewrite this Path to Close from the file"><span>' + (h.brief ? 'Regenerate' : 'Generate') + '</span></button>';
   }
   function heirSectionHtml(h){
     return '<div class="rc-section-block ptc-heir' + (h.open ? '' : ' collapsed') + '" data-ptc-pid="' + esc(h.pid) + '">'
       + '<div class="rc-section-header ptc-hdr">'
-      + '<button type="button" class="ptc-toggle" aria-expanded="' + h.open + '" aria-controls="ptc-body-' + esc(h.pid) + '" '
-      + 'onclick="var b=this.closest(\'.rc-section-block\');b.classList.toggle(\'collapsed\');this.setAttribute(\'aria-expanded\',!b.classList.contains(\'collapsed\'))">'
-      + '<svg class="rc-chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>'
-      + '<span class="rc-section-header-title">Path to Close</span><span class="ptc-ov-slot">' + overallSummary(h) + '</span></button>'
-      + '<span class="ptc-links">' + headerLinks(h) + '</span></div>'
+      + '<div class="ptc-head"><div class="ptc-head__line"><span class="rc-section-header-title">Path to Close</span><span class="ptc-ov-slot">' + overallSummary(h) + '</span></div>'
+      + '<div class="ptc-count">' + esc(countsLine(h)) + '</div></div>'
+      + '<span class="ptc-links">' + headerLinks(h) + '</span>'
+      + '<button type="button" class="ptc-toggle" title="Show or hide Path to Close" aria-label="Show or hide Path to Close" aria-expanded="' + h.open + '" aria-controls="ptc-body-' + esc(h.pid) + '" '
+      + 'onclick="var s=document.getElementById(this.getAttribute(\'aria-controls\'));var b=s&&s.closest(\'.rc-section-block\');if(!b)return;b.classList.toggle(\'collapsed\');this.setAttribute(\'aria-expanded\',!b.classList.contains(\'collapsed\'))">'
+      + '<svg class="rc-chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button></div>'
       + '<div class="rc-section-body" id="ptc-body-' + esc(h.pid) + '"><div class="ptc-heir-body">' + heirSectionInner(h) + '</div></div></div>';
   }
 
@@ -16961,6 +17070,8 @@
       if (links) links.innerHTML = headerLinks(h);
       const ov = sec.querySelector('.ptc-ov-slot');
       if (ov) ov.innerHTML = overallSummary(h);
+      const cnt = sec.querySelector('.ptc-count');
+      if (cnt) cnt.textContent = countsLine(h);
     });
   }
   function injectHeirSection(c, innerId){
@@ -16968,9 +17079,12 @@
     if (!inner || !c) return;
     const h = heirByPid(c.pulseId);
     if (!h) return;                                   // not a confirmed, living owner
-    const anchor = inner.querySelector('.ls-chevron-inner');
+    const anchor = inner.querySelector('.rc-pathrow') || inner.querySelector('.ls-chevron-inner');
     if (!anchor || inner.querySelector('.ptc-heir')) return;
     anchor.insertAdjacentHTML('afterend', heirSectionHtml(h));
+    // Salesforce-style path card: the show/hide button sits to the left of the path.
+    const row = inner.querySelector('.rc-pathrow'), tog = inner.querySelector('.ptc-heir .ptc-toggle');
+    if (row && tog) row.insertBefore(tog, row.firstChild);
   }
   function hookHeirView(){
     if (typeof window.rcRenderDetailOwner !== 'function' || window.rcRenderDetailOwner.__ptc) return;
