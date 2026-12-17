@@ -8164,6 +8164,11 @@
     }
 
     function extractIdsFromUrl(){
+      const ids = rcIdsFromUrlRaw();
+      if(ids.pulseId && window.rcRecordBoardId) ids.boardId = window.rcRecordBoardId;
+      return ids;
+    }
+    function rcIdsFromUrlRaw(){
       let urlParams=window.location.search;
       if(!urlParams||urlParams==='?') return{boardId:null,pulseId:null};
       urlParams=urlParams.substring(1).trim();
@@ -8199,12 +8204,34 @@
         }
       } catch (e) {}
       // page_version shows up in the Make logs, so you can tell which copy of this page ran.
-      window.rcViewer = { who, deviceId, screen: scr, rule: 'height>1080', page_version: '2026-09-27b' };
+      window.rcViewer = { who, deviceId, screen: scr, rule: 'height>1080', page_version: '2026-12-17-boards' };
       return window.rcViewer;
     }
     window.rcGetViewer = rcGetViewer;
     // `who` for every webhook this page sends ('Christian' / 'Damian' / '').
     window.rcWho = function(){ try { return rcGetViewer().who || ''; } catch(e){ return ''; } };
+
+    // ── Board split (2026-12-17) ──────────────────────────────────────
+    // Make's record-load scenario (A1) now returns, from the Sales Boards
+    // registry in Make:
+    //   board_id          the board the item is REALLY on (a link written
+    //                     before the item moved boards can still name the old one)
+    //   subitem_board_id  that board's subitem (people) board
+    //   owner             the board owner ("Christian", "Damian", ...)
+    // "who" is the board owner from here on (screen height is only the guess
+    // used for the very first load request), and every webhook below uses
+    // the real board instead of the one in the link.
+    window.rcAdoptRecordContext = function(data){
+      try {
+        if(!data) return;
+        const b  = String(data.board_id || '').replace(/\D/g, '');
+        const sb = String(data.subitem_board_id || '').replace(/\D/g, '');
+        const owner = String(data.owner || '').trim();
+        if(b)  window.rcRecordBoardId  = b;
+        if(sb) window.rcSubitemBoardId = sb;
+        if(owner){ const v = rcGetViewer(); v.who = owner; v.rule = 'board-owner'; }
+      } catch(e){ console.warn('rcAdoptRecordContext failed', e); }
+    };
 
     // ── Record-load response parsing ─────────────────────────────────
     // Make builds this JSON from Monday text. A value with a raw line break,
@@ -8283,6 +8310,7 @@
         const response=await fetch(webhookURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({boardId,pulseId}, rcGetViewer()))});
         if(!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         const data=rcParseRecordJson(await response.text());
+        if(window.rcAdoptRecordContext) window.rcAdoptRecordContext(data);
         window.RecordPage.applyData(data);
         if(window.rcuAfterLoad) window.rcuAfterLoad();
         if(window.rpPanelRerender) window.rpPanelRerender();
@@ -8337,6 +8365,7 @@
         const data = rcParseRecordJson(await response.text());
         // One more guard: user may have started editing during the fetch.
         if (isUserEditing()) { scheduleSilentRefresh(2500); return; }
+        if(window.rcAdoptRecordContext) window.rcAdoptRecordContext(data);
         window.RecordPage.applyData(data);
         if(window.rcuAfterLoad) window.rcuAfterLoad();
         if(window.rpPanelRerender) window.rpPanelRerender();
@@ -8845,23 +8874,23 @@
     }
     // SMS Opt Status labels in Monday are exactly "Opt In" and "Opt Out".
     // Anything else, including "—" or empty, counts as Opt In.
-    // The person's board. Make's load scenario sends board_id for people on
-    // Logan's board but NOT for Christian's (Sales Pipeline 9193383085), whose
-    // people all live on Subitems of Sales Pipeline (9193383321). So a person
-    // with no board_id on a Sales Pipeline record IS on the Revival board.
+    // The person's board. Since the board split (2026-12-17) Make's load
+    // scenario sends board_id for every person (their subitem board, from the
+    // Sales Boards registry) and subitem_board_id for the record, so this
+    // works on any rep's board. The Sales Pipeline fallback stays for old data.
     const REV_PIPELINE_BOARD_ID = '9193383085';
     function rcRevPersonBoard(c){
       const own = String((c && c.boardId) || '').trim();
       if(own) return own;
       let page = '';
       try { page = String(((typeof extractIdsFromUrl === 'function' ? extractIdsFromUrl() : null) || {}).boardId || '').trim(); } catch(e){}
-      return page === REV_PIPELINE_BOARD_ID ? REV_BOARD_ID : '';
+      return page === REV_PIPELINE_BOARD_ID ? REV_BOARD_ID : (window.rcSubitemBoardId || '');
     }
     function rcIsOptOut(v){ return String(v == null ? '' : v).trim().toLowerCase() === 'opt out'; }
     // Why Enroll can't be offered (the script checks these too; this saves a wasted click).
     function rcRevEnrollBlock(c){
       if(!c || c.pulseId == null) return 'This person isn\u2019t saved in Monday yet';
-      if(rcRevPersonBoard(c) !== REV_BOARD_ID) return 'Revival isn\u2019t set up on this person\u2019s board yet';
+      if(!rcRevPersonBoard(c)) return 'Revival isn\u2019t set up on this person\u2019s board yet';
       if(rcIsOptOut(c.smsOptStatus)) return 'Opt Out (no workflows)';
       if(/dead|deceased/i.test(String(c.livingStatus || ''))) return 'Marked as deceased';
       if(!rcRevHasPhone(c)) return 'No phone number on file';
@@ -8939,7 +8968,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             pulse_id:     String(c.pulseId),
-            board_id:     REV_BOARD_ID,
+            board_id:     rcRevPersonBoard(c) || REV_BOARD_ID,
             column_id:    columnId,
             column_value: value,
             who:          (typeof window.rcWho === 'function' ? window.rcWho() : '')
@@ -17153,7 +17182,7 @@
     const ids = getIds();
     try {
       const res = await fetch(HP_SAVE_WEBHOOK, { method:'POST', headers:{ 'Content-Type':'application/json' },
-        body: JSON.stringify(Object.assign({ action:'save_heir_brief', boardId: ids.boardId, pulseId: ids.pulseId, subitemId: pid, heir_brief: JSON.stringify(brief) }, viewer())) });
+        body: JSON.stringify(Object.assign({ action:'save_heir_brief', boardId: ids.boardId, pulseId: ids.pulseId, subitemId: pid, subitem_board_id: (c && (c.board_id || c.boardId)) || window.rcSubitemBoardId || '', heir_brief: JSON.stringify(brief) }, viewer())) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       toast('Saved');
     } catch(e){ console.error('Heir brief save failed:', e); toast('⚠ Couldn’t save. Check the save scenario is on.', true); }
@@ -17326,6 +17355,7 @@ window.rpResolveIds = function(){
   if (!itemId) { const m = raw.match(/(\d+)\/pulses\/(\d+)/); if (m) { boardId = m[1]; itemId = m[2]; } }
   if (!itemId) { const m = raw.match(/(\d+)\/item_id=(\d+)/); if (m) { boardId = m[1]; itemId = m[2]; } }
   if (!itemId) { const m = raw.match(/(\d+)\/(\d+)/);         if (m) { boardId = m[1]; itemId = m[2]; } }
+  if (itemId && window.rcRecordBoardId) boardId = window.rcRecordBoardId;  // real board from A1 (board split)
   return { itemId: itemId, boardId: boardId || '', userId: q.get('userId') || null };
 };
 
