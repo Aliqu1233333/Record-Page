@@ -5988,6 +5988,48 @@
     .rpp-note{ margin-top: var(--slds-g-spacing-4) !important; padding: var(--slds-g-spacing-2) var(--slds-g-spacing-3) !important; background: var(--slds-g-color-surface-container-2); border-radius: var(--slds-g-radius-border-2); font-size: var(--slds-g-font-scale-base); }
     .rpp-skel{ height: var(--slds-g-sizing-4); border-radius: var(--slds-g-radius-border-1); background: var(--slds-g-color-surface-3); margin: var(--slds-g-spacing-3) 0; }
 
+    /* ════════ Dec 19 redesign: Last Meaningful Contact, Forecast ring, Next Call ════════ */
+    #rpp #rppSummary > .rpp-sec__head{ margin-bottom: var(--slds-g-spacing-3); }
+    #rpp .rpp-who{ display: flex; align-items: baseline; justify-content: space-between; gap: var(--slds-g-spacing-3); margin: 0 0 var(--slds-g-spacing-4); }
+    #rpp .rpp-who__name{ font-size: var(--slds-g-font-scale-4); line-height: 1.25; color: var(--slds-g-color-on-surface-3); font-weight: 500; min-width: 0; }
+    #rpp .rpp-who__when{ flex: none; font-size: var(--slds-g-font-scale-neg-1); color: var(--slds-g-color-on-surface-1); white-space: nowrap; }
+    #rpp .rpp-ai__points li{ line-height: 1.55; color: var(--slds-g-color-on-surface-2); }
+    #rpp .rpp-person{ display: inline; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+    #rpp .rpp-person:hover{ color: var(--slds-g-color-accent-2); text-decoration: underline; }
+    #rpp .rpp-person:focus-visible{ outline: none; box-shadow: var(--slds-g-shadow-outset-focus-1); border-radius: var(--slds-g-radius-border-1); }
+    #rpp .rpp-sec__head .slds-icon-standard-log-a-call{ background-color: var(--slds-g-color-palette-teal-60, #06a59a); }
+    /* Header right side: folded answer + verdict badge, then the chevron */
+    #rpp .rpp-right{ margin-left: auto; display: inline-flex; align-items: center; gap: var(--slds-g-spacing-2); min-width: 0; }
+    #rpp .rpp-right + .rpp-part__toggle{ margin-left: var(--slds-g-spacing-2); }
+    #rpp .rpp-peek{ display: none; font-size: var(--slds-g-font-scale-1); color: var(--slds-g-color-on-surface-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #rpp .rpp-part.is-collapsed .rpp-peek{ display: inline; }
+    #rpp .cx-score{ display: inline-block; white-space: nowrap; font-size: var(--slds-g-font-scale-neg-1); line-height: 22px; padding: 0 10px; border-radius: var(--slds-g-radius-border-pill); font-weight: 500; }
+    #rpp .cx-score_high{ background: var(--slds-g-color-palette-teal-90); color: var(--slds-g-color-palette-teal-20, #023434); }
+    #rpp .cx-score_med{ background: var(--slds-g-color-palette-orange-90); color: var(--slds-g-color-palette-orange-40, #825101); }
+    #rpp .cx-score_low{ background: var(--slds-g-color-palette-pink-90); color: var(--slds-g-color-palette-pink-40, #b60554); }
+    /* Forecast: ring on the left, the two lists on the right */
+    #rpp .rpp-fc{ display: flex; align-items: flex-start; gap: var(--slds-g-spacing-5); }
+    #rpp .rpp-fc__ring{ flex: none; width: 104px; display: flex; flex-direction: column; align-items: center; }
+    #rpp .rpp-fc__lists{ flex: 1; min-width: 0; }
+    #rpp .rpp-ring{ position: relative; width: 84px; height: 84px; }
+    #rpp .rpp-ring svg{ display: block; }
+    #rpp .rpp-ring__track{ stroke: var(--slds-g-color-palette-neutral-90, #e5e5e5); }
+    #rpp .rpp-ring__fill{ stroke: var(--slds-g-color-palette-teal-70, #01c3b3); }
+    #rpp .rpp-ring__label{ position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--slds-g-color-on-surface-3); white-space: nowrap; }
+    #rpp .rpp-fc__next{ margin-top: var(--slds-g-spacing-2); font-size: 12px; color: var(--slds-g-color-on-surface-1); white-space: nowrap; }
+    #rpp .rpp-grp{ margin: var(--slds-g-spacing-4) 0 var(--slds-g-spacing-1); font-size: 12px; color: var(--slds-g-color-on-surface-1); }
+    #rpp .rpp-fc__lists > .rpp-grp:first-child{ margin-top: 0; }
+    #rpp .rpp-list li{ display: flex; align-items: flex-start; gap: var(--slds-g-spacing-2); padding: 3px 0; font-size: 13px; line-height: 1.45; color: var(--slds-g-color-on-surface-2); }
+    #rpp .rpp-list__icon{ flex: none; width: 14px; height: 14px; margin-top: 2px; }
+    #rpp .rpp-list_need .rpp-list__icon{ fill: var(--slds-g-color-error-1, #b60554); }
+    #rpp .rpp-list_work .rpp-list__icon{ fill: var(--slds-g-color-palette-green-50, #2e844a); }
+    /* Next Call: name, one reason line, then a backup */
+    #rpp .rpp-band__action .rpp-person{ color: var(--slds-g-color-accent-2); }
+    #rpp .rpp-band__why{ margin-top: var(--slds-g-spacing-1); font-size: var(--slds-g-font-scale-1); line-height: 1.45; color: var(--slds-g-color-on-surface-2); }
+    #rpp .rpp-backup{ display: flex; align-items: baseline; gap: var(--slds-g-spacing-3); margin: var(--slds-g-spacing-3) 0 0 var(--slds-g-spacing-4); font-size: var(--slds-g-font-scale-1); }
+    #rpp .rpp-backup__k{ font-size: var(--slds-g-font-scale-neg-1); color: var(--slds-g-color-on-surface-1); }
+    #rpp .rpp-backup .rpp-person{ color: var(--slds-g-color-accent-2); }
+
     @media (max-width: 1280px){ .rpp-scroll{ max-height: 60vh; } }
 
     @media (prefers-reduced-motion: reduce){
@@ -17786,11 +17828,10 @@ window.rpResolveIds = function(){
 
 window.RPP_VERSION = 'B';
 /* ════════════════════════════════════════════════════════════════════════
-   RIGHT PANEL: AI FILE SUMMARY + DIRECTION
-   1. File Summary (AI)      context.forecast, context.latest, context.points
-   2. Next Call              bestMove (heir, goal, reason)           (spec 4B, before the call)
-      Coaching tip (popover)   callFeedback                  (spec 4B, after the call)
-   3. Move Toward Close      weakestLink                   (spec 4A)
+   RIGHT PANEL: LAST MEANINGFUL CONTACT + FORECAST + NEXT CALL
+   1. Last Meaningful Contact (AI)  context.from or context.latest, context.points
+   2. Forecast                      context.forecast.category (ring), forecast.verdict/needed/working
+   3. Next Call                     nextCall (heir, reason, backup); coaching tip from callFeedback
    Reads the spec's output contract from the same Make webhook (top level, or
    under "rightPanel"). Production build: real data only, never sample content.
    Sections with no data are left out; until context arrives, the File Summary
@@ -17838,23 +17879,53 @@ window.RPP_VERSION = 'B';
     </section>`;
   }
 
-  /* Small header over the bullets: the heir whose update is summarized, and its date.
-     Older panels have no "latest" and show no header; a panel with no heir update shows a dash. */
-  function latestHead(l){
-    if (!l) return "";
-    const who = String(l.heir || "").trim();
+  /* Header over the bullets: who the last meaningful conversation was with, and how long ago.
+     The panel builder says which update it summarized (context.from); older panels fall back
+     to the latest owner update (context.latest). The exact date shows on hover. */
+  function ago(v){
+    const d = toDate(v); if (!d) return "";
+    const t = new Date(); t.setHours(12,0,0,0); const dd = new Date(d); dd.setHours(12,0,0,0);
+    const n = Math.round((t - dd) / 86400000);
+    if (n <= 0) return "Today";
+    if (n === 1) return "Yesterday";
+    if (n < 7) return `${n} days ago`;
+    if (n < 30){ const w = Math.floor(n / 7); return `${w} week${w > 1 ? "s" : ""} ago`; }
+    const m = Math.floor(n / 30); return `${m} month${m > 1 ? "s" : ""} ago`;
+  }
+  function latestHead(c){
+    const f = (c && c.from && String(c.from.heir || "").trim()) ? c.from : (c && c.latest);
+    if (!f) return "";
+    const who = String(f.heir || "").trim();
     if (!who) return "";
-    return `<p class="cx-meta rpp-ai__src"><span>${esc(properName(who))}</span>${l.date ? `<span>Last contact ${esc(fmtDate(l.date))}</span>` : ""}</p>`;
+    return `<div class="rpp-who"><span class="rpp-who__name">${personLink(who)}</span>${f.date ? `<span class="rpp-who__when" title="${esc(fmtDate(f.date))}">${esc(ago(f.date))}</span>` : ""}</div>`;
   }
 
-  /* 1. File Summary (AI): forecast as a KPI, then the summary */
+  /* Names in the panel open that person's record on this page (read-only navigation). */
+  function normName(n){ return String(n || "").toLowerCase().replace(/[^a-z\s']/g, " ").replace(/\s+/g, " ").trim(); }
+  function findPerson(name){
+    let all = [];
+    try { all = [].concat(typeof rcOwners !== "undefined" ? rcOwners : [], typeof rcOthers !== "undefined" ? rcOthers : []); } catch(_){}
+    const n = normName(name); if (!n || !all.length) return null;
+    let hit = all.find(c => normName(c.name) === n);
+    if (!hit){ const parts = n.split(" "); const first = parts[0], last = parts[parts.length - 1];
+      const cands = all.filter(c => { const cn = normName(c.name).split(" "); return cn[0] === first && cn[cn.length - 1] === last; });
+      if (cands.length === 1) hit = cands[0]; }
+    return hit && hit.pulseId != null ? hit : null;
+  }
+  function personLink(name){
+    const shown = esc(properName(name));
+    const hit = findPerson(name);
+    return hit ? `<button type="button" class="rpp-person" data-pulse="${esc(String(hit.pulseId))}" title="Open ${shown}">${shown}</button>` : shown;
+  }
+
+  /* 1. Last Meaningful Contact (AI): who, how long ago, then the summary */
   function renderSummary(c){
     if (!c || !(c.summary || (c.points && c.points.length))) return "";
     return `<section class="rpp-sec rpp-ai" id="rppSummary" aria-labelledby="rppSummaryT">
       <div class="rpp-sec__head"><svg class="rpp-ai-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="rpp-ai-gold" gradientUnits="userSpaceOnUse" cx="8" cy="7" r="12"><stop offset="0" stop-color="#fff6b0"/><stop offset="0.35" stop-color="#ffd83a"/><stop offset="0.8" stop-color="#ffb81a"/><stop offset="1" stop-color="#f59a0b"/></radialGradient><linearGradient id="rpp-ai-sky" gradientUnits="userSpaceOnUse" x1="16.5" y1="16.5" x2="22.5" y2="22.5"><stop offset="0" stop-color="#7fd6ff"/><stop offset="1" stop-color="#1b96ff"/></linearGradient></defs><path fill="url(#rpp-ai-gold)" d="M10 1.5C10.7 7 13 9.3 18.5 10C13 10.7 10.7 13 10 18.5C9.3 13 7 10.7 1.5 10C7 9.3 9.3 7 10 1.5Z"/><path fill="url(#rpp-ai-sky)" d="M19.5 16.2C19.8 18.5 20.5 19.2 22.8 19.5C20.5 19.8 19.8 20.5 19.5 22.8C19.2 20.5 18.5 19.8 16.2 19.5C18.5 19.2 19.2 18.5 19.5 16.2Z"/></svg>
-        <div style="flex:1;min-width:0"><h3 class="rpp-sec__title" id="rppSummaryT">File Summary</h3></div>
+        <div style="flex:1;min-width:0"><h3 class="rpp-sec__title" id="rppSummaryT">Last Meaningful Contact</h3></div>
       </div>
-      ${latestHead(c.latest)}
+      ${latestHead(c)}
       ${(c.points && c.points.length) ? `<ul class="rpp-ai__points">${c.points.map(pt => `<li>${esc(pt)}</li>`).join("")}</ul>` : (c.summary ? `<p class="rpp-ai__body">${esc(c.summary)}</p>` : "")}
     </section>`;
   }
@@ -17886,9 +17957,11 @@ window.RPP_VERSION = 'B';
     </div>`;
   }
 
-  /* Card 2: Next Recommended Call + Move Toward Close in one collapsible card.
-     The first section's header carries the collapse button; collapsing keeps that row. */
-  const collapsed = {};               /* section id -> true when collapsed; kept across refreshes */
+  /* Card 2: Forecast + Next Call in one card. Each section folds on its own; a folded
+     section keeps a one-line answer in its header (stage, or who to call). The verdict
+     badge stays in the Forecast header either way. Folding is remembered on this computer. */
+  const collapsed = (() => { try { return JSON.parse(localStorage.getItem("rpp.collapsed") || "{}") || {}; } catch(_){ return {}; } })();
+  function saveCollapsed(){ try { localStorage.setItem("rpp.collapsed", JSON.stringify(collapsed)); } catch(_){} }
   const RPP_DIVIDER = "full";
   function head(id, icon, title, extra){
     return `<div class="rpp-sec__head"><span data-icon="${icon}" data-size="small"></span><h3 class="rpp-sec__title" id="${id}T">${esc(title)}</h3>${extra || ""}</div>`;
@@ -17901,55 +17974,68 @@ window.RPP_VERSION = 'B';
         <span class="slds-assistive-text">${open ? "Collapse" : "Expand"}</span></button>`;
   }
   function renderGroup(d){
-    const parts = [nextCallPart(d), closePart(d.weakestLink, d.context)].filter(Boolean);
+    const parts = [forecastPart(d), nextCallPart(d)].filter(Boolean);
     if (!parts.length) return "";
     return `<div class="rpp-group" id="rppGroup" data-divider="${RPP_DIVIDER}">${parts.map(p => `
       <section class="rpp-part${collapsed[p.id] ? " is-collapsed" : ""}" id="${p.id}" aria-labelledby="${p.id}T">
-        ${head(p.id, p.icon, p.title, (p.extra || "") + toggleBtn(p.id))}
+        ${head(p.id, p.icon, p.title, (p.extra || "") + `<span class="rpp-right">${p.peek ? `<span class="rpp-peek">${p.peek}</span>` : ""}${p.badge || ""}</span>` + toggleBtn(p.id))}
         <div class="rpp-part__body" id="${p.id}Body">${p.body}</div>
       </section>`).join("")}
     </div>`;
   }
 
-  /* Call plan: Why, then Open with (only with a real hook) and one Ask.
-     Panels built before the plan existed fall back to the Goal and Why columns. */
-  function planRows(b){
-    const rows = (b.reason ? [{ label: "Why", text: b.reason }] : [])
-      .concat(b.plan.filter(r => r && r.text).map(r => { const label = String(r.label || "").trim(); let text = String(r.text);
-        if (label.toLowerCase() === "ask") text = text.replace(/,?\s+(and|or)\s+whether\b[\s\S]*$/i, ".").replace(/\.\.$/, "."); /* one question only */
-        return { label, text }; }))
-      .filter(r => r.label.toLowerCase() !== "reach via") /* reps already know how to reach people */
-      .filter((r, i, all) => all.findIndex(x => x.label.toLowerCase() === r.label.toLowerCase()) === i); /* each label once: never two Ask lines */
-    return `<dl class="rpp-plan">${rows.map(r => { const k = "k-" + String(r.label).toLowerCase().replace(/[^a-z]+/g, "-"); return `<dt class="${k}">${esc(r.label)}</dt><dd class="${k}">${esc(r.text)}</dd>`; }).join("")}</dl>`;
+  /* 2. Forecast: a ring (teal = stages reached, gray = still to go) with a verdict badge,
+     then What's needed / What's working: up to 3 each, only what the builder judged strong.
+     Closed shows the ring only. Omitted shows a gray ring and the Deal killer badge. */
+  const STAGES = ["Pipeline", "Best Case", "Commit", "Closed"];
+  const VERDICT = { "on track": "high", "stalled": "med", "going cold": "low", "deal killer": "low" };
+  function ringSvg(cat){
+    const i = STAGES.findIndex(x => x.toLowerCase() === String(cat || "").toLowerCase());
+    const R = 38, C = 2 * Math.PI * R, L = i < 0 ? 0 : C * (i + 1) / 4;
+    return `<div class="rpp-ring" role="img" aria-label="Forecast ${esc(cat || "not set")}">
+      <svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true">
+        <circle cx="42" cy="42" r="${R}" fill="none" stroke-width="4" class="rpp-ring__track"/>
+        ${L ? `<circle cx="42" cy="42" r="${R}" fill="none" stroke-width="4" class="rpp-ring__fill" stroke-dasharray="${L.toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 42 42)"/>` : ""}
+      </svg><span class="rpp-ring__label">${esc(cat || "Not set")}</span></div>`;
+  }
+  function listRows(items, kind){
+    const icon = kind === "need" ? "utility:arrowdown" : "utility:check";
+    return `<ul class="rpp-list rpp-list_${kind}">${items.map(t => `<li><span data-icon="${icon}" data-class="rpp-list__icon"></span><span>${esc(t)}</span></li>`).join("")}</ul>`;
+  }
+  function forecastPart(d){
+    const c = d.context || {};
+    const cat = String((c.forecast && c.forecast.category) || "").trim();
+    if (!cat) return null;
+    const lc = cat.toLowerCase();
+    const closed = lc === "closed", killer = lc === "omitted";
+    const f = d.forecast || {};
+    const clean = a => (Array.isArray(a) ? a : []).map(x => String(x || "").trim()).filter(Boolean).slice(0, 3);
+    const needed = closed ? [] : clean(f.needed), working = closed ? [] : clean(f.working);
+    const verdict = closed ? "" : (killer ? "Deal killer" : String(f.verdict || "").trim());
+    const tone = VERDICT[verdict.toLowerCase()];
+    const badge = verdict && tone ? `<span class="cx-score cx-score_${tone}">${esc(verdict)}</span>` : "";
+    const next = killer ? "" : NEXT_CATEGORY[lc];
+    const lists = (needed.length ? `<p class="rpp-grp">What's needed</p>${listRows(needed, "need")}` : "")
+                + (working.length ? `<p class="rpp-grp">What's working</p>${listRows(working, "work")}` : "");
+    const body = `<div class="rpp-fc">
+        <div class="rpp-fc__ring">${ringSvg(cat)}${next ? `<p class="rpp-fc__next">Next: ${esc(next)}</p>` : ""}</div>
+        ${lists ? `<div class="rpp-fc__lists">${lists}</div>` : ""}
+      </div>`;
+    return { id: "rppForecast", icon: "standard:opportunity", title: "Forecast", body, badge, peek: esc(cat) };
   }
 
-  /* 2. Next Call (4B, before the call): the move, two tiles, then labeled rows */
+  /* 3. Next Call: who to call and why, then one backup. Names open the person's record.
+     Hidden once the file is Closed. Older panels fall back to bestMove. */
   function nextCallPart(d){
-    const b = d.bestMove; if (!b || !(b.heir || b.action)) return null;
-    const who = b.heir ? properName(b.heir) : b.action;
-    const body = `<div class="rpp-band"><p class="rpp-band__label">Call next</p><p class="rpp-band__action">${esc(who)}</p></div>
-      ${Array.isArray(b.plan) && b.plan.length ? planRows(b) : ((b.goal || b.reason) ? `<div class="rpp-cols">${[["Goal", b.goal], ["Why", b.reason]].filter(t => t[1]).map(([k, v]) => `<div class="rpp-col"><p class="rpp-label">${k}</p><p>${esc(v)}</p></div>`).join("")}</div>` : "")}`;
-    return { id: "rppNext", icon: "standard:task", title: "Recommended Next Call", body, extra: coachingTip(d.callFeedback) };
-  }
-
-  /* 3. Move Toward Close (4A): the gap, its fact, and the forecast step it unlocks */
-  function closePart(w, c){
-    if (!w || !w.heir) return null;
-    const cat = ((c && c.forecast && c.forecast.category) || "");
-    const nextCat = NEXT_CATEGORY[cat.toLowerCase()];
-    const first = properName(String(w.heir).split(" ")[0]);
-    const killer = cat.toLowerCase() === "omitted"; /* the forecast decides: Omitted means deal killer, so the panel always agrees with it */
-    /* New panels: the AI writes the blocker (headline), its evidence (fact) and what clears it (unlock) */
-    if (w.headline){
-      return { id: "rppClose", icon: "standard:opportunity", title: "Move Toward Close", body: `
-      ${(() => { if (w.label && String(w.label).trim().toLowerCase() === "path to close") w.label = "On track"; return ""; })()}
-      ${w.label ? `<p class="rpp-close__label${killer ? " is-killer" : ""} k-${esc(String(killer ? "Deal killer" : w.label).toLowerCase().replace(/[^a-z]+/g, "-"))}">${esc(killer ? "Deal killer" : w.label)}</p>` : ""}
-      <p class="rpp-lead">${esc(w.headline)}${(killer && !w.label) ? " Possible deal-killer." : ""}</p>
-      ${w.unlock ? `<p class="rpp-step"><span data-icon="utility:arrowup" data-class="rpp-step__icon"></span><span>${nextCat ? `To reach <b>${esc(nextCat)}</b>: ` : (killer ? "To clear it: " : "")}${esc(w.unlock)}</span></p>` : ""}` };
-    }
-    return { id: "rppClose", icon: "standard:opportunity", title: "Move Toward Close", body: `
-      <p class="rpp-lead">${esc(first)}'s ${esc(String(w.field || "key field").toLowerCase())} ${(String(w.field || "").toLowerCase() === "roadblocks" ? "are " : "is ") + (({helps:"helping the deal",hurts:"hurting the deal",neutral:"neutral"})[String(w.signal || "").toLowerCase()] || "unknown")}.${killer ? " Possible deal-killer." : ""}</p>
-      ${nextCat ? `<p class="rpp-step"><span data-icon="utility:arrowup" data-class="rpp-step__icon"></span><span>Fixing this is the likeliest step from <b>${esc(cat)}</b> to <b>${esc(nextCat)}</b>.</span></p>` : ""}` };
+    const c = d.context || {};
+    if (String((c.forecast && c.forecast.category) || "").toLowerCase() === "closed") return null;
+    const n = d.nextCall || (d.bestMove ? { heir: d.bestMove.heir, reason: d.bestMove.reason } : null);
+    if (!n || !n.heir) return null;
+    const backup = String(n.backup || "").trim();
+    const body = `<div class="rpp-band"><p class="rpp-band__label">Call next</p><p class="rpp-band__action">${personLink(n.heir)}</p>
+        ${n.reason ? `<p class="rpp-band__why">${esc(n.reason)}</p>` : ""}</div>
+      ${backup && normName(backup) !== normName(n.heir) ? `<p class="rpp-backup"><span class="rpp-backup__k">Backup</span>${personLink(backup)}</p>` : ""}`;
+    return { id: "rppNext", icon: "standard:log_a_call", title: "Next Call", body, extra: coachingTip(d.callFeedback), peek: esc(properName(n.heir)) };
   }
 
   /* Has this file had a real conversation yet? Read from the record's own data, so it
@@ -17996,6 +18082,10 @@ window.RPP_VERSION = 'B';
     if (p.state === "not_started" && fileStarted() === true && !autoRebuilt && !building){
       autoRebuilt = true; setTimeout(() => load({ force: true }), 0);
     }
+    /* Panels saved before the Forecast lists existed: rebuild once in the new format. */
+    if (!isNotStarted(p) && p.context && !p.forecast && !p.nextCall && !autoRebuilt && !building){
+      autoRebuilt = true; setTimeout(() => load({ force: true }), 0);
+    }
     if (isNotStarted(p)){
       setBody(renderBlank());
       lastLabel = generatedLabel(p.generatedAt);
@@ -18021,13 +18111,15 @@ window.RPP_VERSION = 'B';
   root.addEventListener("click", (e) => {
     const g = e.target.closest(".rpp-part__toggle");
     if (g){
-      const id = g.dataset.part; collapsed[id] = !collapsed[id];
+      const id = g.dataset.part; collapsed[id] = !collapsed[id]; saveCollapsed();
       $(id).classList.toggle("is-collapsed", !!collapsed[id]);
       g.setAttribute("aria-expanded", !collapsed[id]);
       g.title = collapsed[id] ? "Expand" : "Collapse";
       g.querySelector(".slds-assistive-text").textContent = g.title;
       return;
     }
+    const who = e.target.closest(".rpp-person");
+    if (who){ try { if (typeof rcOpenById === "function") rcOpenById(who.dataset.pulse); } catch(err){ console.warn("[Right panel] Could not open person:", err); } return; }
     const t = e.target.closest(".rpp-tip__btn"); if (!t) return;
     const tip = t.closest(".rpp-tip"), open = !tip.classList.contains("is-open");
     tip.classList.toggle("is-open", open); t.setAttribute("aria-expanded", open);
