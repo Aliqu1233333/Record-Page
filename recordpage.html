@@ -18085,7 +18085,7 @@ window.RPP_VERSION = 'B';
       autoRebuilt = true; setTimeout(() => load({ force: true }), 0);
     }
     /* Panels saved before the current Forecast rules (or before the lists existed): rebuild once. */
-    const PANEL_RULES_SINCE = "2026-12-19T22:20:00Z";
+    const PANEL_RULES_SINCE = "2026-12-20T16:13:00Z";
     const outdated = !p.forecast || String(p.generatedAt || "") < PANEL_RULES_SINCE;
     if (!isNotStarted(p) && p.context && outdated && !autoRebuilt && !building){
       autoRebuilt = true; setTimeout(() => load({ force: true }), 0);
