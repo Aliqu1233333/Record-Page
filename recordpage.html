@@ -3539,6 +3539,34 @@
     .rc-signal-pill--motivation { }
     .rc-signal-pill--followup { }
 
+    /* ── Contact Mark as Lost: one small round control at the end of the path ── */
+    .ls-chevron-wrap { display: flex; align-items: center; gap: var(--slds-g-spacing-2, 8px); }
+    .ls-chevron-wrap > .ls-chevron-track { flex: 1 1 auto; min-width: 0; }
+    .ls-is-lost > .ls-chevron-track { opacity: .5; }
+    .ls-lost { position: relative; flex: 0 0 auto; }
+    .ls-lost-btn { height: 28px; min-width: 28px; padding: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--slds-g-spacing-1, 4px);
+      border: 1px solid var(--slds-g-color-border-1, #c9c9c9); border-radius: var(--slds-g-radius-border-pill, 999px);
+      background: var(--slds-g-color-surface-container-1, #fff); color: var(--slds-g-color-on-surface-1, #5c5c5c); cursor: pointer; font-family: var(--font); }
+    .ls-lost-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+    .ls-lost-btn:hover { background: var(--slds-g-color-surface-2, #f3f3f3); color: var(--slds-g-color-on-surface-2, #2e2e2e); }
+    .ls-lost-btn:focus-visible { outline: none; box-shadow: var(--slds-g-shadow-outline-focus-1, 0 0 0 3px rgba(1,118,211,.35)); }
+    .ls-lost-btn.is-lost { color: var(--slds-g-color-error-1, #b60554); }
+    .ls-chevron-wrap { position: relative; }
+    .ls-lost-badge { position: absolute; left: 50%; top: 50%; transform: translate(calc(-50% - 18px), -50%); max-width: calc(100% - 60px);
+      padding: 2px var(--slds-g-spacing-3, 12px); border-radius: var(--slds-g-radius-border-pill, 999px); pointer-events: none;
+      background: var(--slds-g-color-surface-container-1, #fff); color: var(--slds-g-color-error-1, #b60554); border: 1px solid var(--slds-g-color-border-1, #c9c9c9);
+      font-family: var(--font); font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ls-lost-menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; z-index: 70; min-width: 220px; padding: var(--slds-g-spacing-1, 4px) 0;
+      background: var(--slds-g-color-surface-container-1, #fff); border: 1px solid var(--slds-g-color-border-1, #c9c9c9);
+      border-radius: var(--slds-g-radius-border-2, 8px); box-shadow: var(--slds-g-shadow-2, 0 2px 6px rgba(0,0,0,.16)); }
+    .ls-lost.open .ls-lost-menu { display: block; }
+    .ls-lost-hd { padding: var(--slds-g-spacing-2, 8px) var(--slds-g-spacing-4, 16px); font-size: 12px; color: var(--slds-g-color-on-surface-1, #5c5c5c); }
+    .ls-lost-opt { display: flex; align-items: center; gap: var(--slds-g-spacing-2, 8px); width: 100%; padding: var(--slds-g-spacing-2, 8px) var(--slds-g-spacing-4, 16px);
+      border: 0; background: transparent; text-align: left; cursor: pointer; font-family: var(--font); font-size: 14px; font-weight: 400; color: var(--slds-g-color-on-surface-2, #2e2e2e); }
+    .ls-lost-opt:hover, .ls-lost-opt:focus-visible { outline: none; background: var(--slds-g-color-surface-2, #f3f3f3); }
+    .ls-lost-ck { width: 14px; height: 14px; flex: 0 0 auto; visibility: hidden; color: var(--slds-g-color-accent-1, #066afe); }
+    .ls-lost-opt.is-on .ls-lost-ck { visibility: visible; }
+
     /* ── Mark as Lost bar ── */
     .rc-mark-lost-bar {
       padding: 0 10px 8px 10px;
@@ -5809,7 +5837,7 @@
     .dp-cta:hover{ background:#014486; }   /* SLDS brand blue hover */
     .dp-cta:active{ background:#032d60; transform:none; box-shadow:none; }
     /* Mark as Lost: SLDS neutral button, same look as Open Messenger | Refresh */
-    .dp-lost{ height:30px; padding:0 16px; border-radius:999px; border:1px solid var(--slds-g-color-neutral-base-70, #aeaeae); cursor:pointer; font-family:"Inter", var(--font); font-size:12px; font-weight:600; color:#0176d3; background:#fff; box-shadow:0 1px 2px rgba(24,24,24,.05); display:flex; align-items:center; white-space:nowrap; flex:0 0 auto; transition: background .12s ease, color .12s ease; }
+    .dp-lost{ height:30px; padding:0 16px; border-radius:999px; border:1px solid var(--slds-g-color-neutral-base-70, #aeaeae); cursor:pointer; font-family:"Inter", var(--font); font-size:12px; font-weight:500; color:#0176d3; background:#fff; box-shadow:0 1px 2px rgba(24,24,24,.05); display:flex; align-items:center; white-space:nowrap; flex:0 0 auto; transition: background .12s ease, color .12s ease; }
     .dp-lost:hover{ background:#f3f3f3; color:#0b5cab; }
     .dp-lost:active{ background:#eef1f5; }
     .dp-lost:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(1,118,211,.35); }
@@ -8676,7 +8704,8 @@
     }
 
     async function fireRcWebhook(pulseId, boardId, columnId, columnValue) {
-      const key = `${pulseId}::${columnId}`;
+      // Same value twice in a row is a double click; a different value is a real change.
+      const key = `${pulseId}::${columnId}::${columnValue}`;
       const now = Date.now();
       if(_rcWebhookLastFired[key] && now - _rcWebhookLastFired[key] < 1500) { return; }
       _rcWebhookLastFired[key] = now;
@@ -10047,8 +10076,28 @@
       'Closed'
     ];
 
+    /* Lost Lead Statuses for a contact: the subitem Lead Status labels in Monday
+       that end the conversation (switched-off labels left out). */
+    const LS_LOST = ['Not Interested in selling', 'Do not Attempt'];
+    const LS_DOWN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>';
+    const LS_CK = '<svg class="ls-lost-ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+    function rcLostControl(lost){
+      const opts = LS_LOST.map(s => {
+        const on = !!lost && s.toLowerCase() === lost.toLowerCase();
+        return `<button type="button" role="menuitemradio" aria-checked="${on}" class="ls-lost-opt${on ? ' is-on' : ''}" data-action="setstatus" data-val="${escapeHtml(s)}">${LS_CK}<span>${escapeHtml(s)}</span></button>`;
+      }).join('');
+      const label = lost ? escapeHtml(lost) : '';
+      return `<div class="ls-lost">
+        <button type="button" class="ls-lost-btn${lost ? ' is-lost' : ''}" aria-haspopup="menu" aria-expanded="false"
+          title="${lost ? 'Lost: ' + label + '. Pick a stage to reopen.' : 'Mark as Lost'}" aria-label="${lost ? 'Lost: ' + label : 'Mark as Lost'}">
+          ${LS_DOWN}</button>
+        <div class="ls-lost-menu" role="menu" aria-label="Mark as Lost"><div class="ls-lost-hd">Mark as Lost</div>${opts}</div>
+      </div>`;
+    }
+
     function rcBuildChevronTrack(currentStatus, contact) {
       const current = String(currentStatus || '').trim();
+      const lost = LS_LOST.find(s => s.toLowerCase() === current.toLowerCase()) || '';
       const idx = LS_STAGES.findIndex(s => s.toLowerCase() === current.toLowerCase());
       // When the status isn't one of the chevron stages (e.g. brand-new leads
       // on "No Attempt"), nothing is highlighted — all stages stay pending.
@@ -10067,8 +10116,8 @@
         </div>`;
       }).join('');
 
-      return `<div class="ls-chevron-wrap">
-        <div class="ls-chevron-track">${items}</div>
+      return `<div class="ls-chevron-wrap${lost ? ' ls-is-lost' : ''}">
+        <div class="ls-chevron-track">${items}</div>${lost ? `<span class="ls-lost-badge" title="Lost: ${escapeHtml(lost)}">${escapeHtml(lost)}</span>` : ''}${rcLostControl(lost)}
       </div>`;
     }
 
@@ -18977,6 +19026,33 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
       openTray(st.pid, (c && c.name) || st.name, { min: st.min, noFocus: true });
     } else if(st && st.deal === dealId()) setTray(null);
   };
+})();
+</script>
+<script id="rcContactLost">
+(function(){
+  function closeAll(except){
+    document.querySelectorAll(".ls-lost.open").forEach(function(w){ if (w !== except){ w.classList.remove("open"); var b = w.querySelector(".ls-lost-btn"); if (b) b.setAttribute("aria-expanded", "false"); } });
+  }
+  document.addEventListener("click", function(e){
+    var btn = e.target.closest && e.target.closest(".ls-lost-btn");
+    if (btn){
+      e.stopPropagation();
+      var w = btn.parentNode, open = !w.classList.contains("open");
+      closeAll(w); w.classList.toggle("open", open); btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open){ var o = w.querySelector(".ls-lost-opt.is-on") || w.querySelector(".ls-lost-opt"); if (o) o.focus(); }
+      return;
+    }
+    closeAll(null);
+  });
+  document.addEventListener("keydown", function(e){
+    var w = document.querySelector(".ls-lost.open");
+    if (!w) return;
+    if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeAll(null); var b = w.querySelector(".ls-lost-btn"); if (b) b.focus(); return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp"){
+      var opts = Array.prototype.slice.call(w.querySelectorAll(".ls-lost-opt")), i = opts.indexOf(document.activeElement);
+      e.preventDefault(); opts[(i + (e.key === "ArrowDown" ? 1 : opts.length - 1)) % opts.length].focus();
+    }
+  }, true);
 })();
 </script>
 <script id="rpWorkspaceBridge">
