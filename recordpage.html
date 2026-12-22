@@ -14988,7 +14988,10 @@
               boardId:          ids.boardId  || '',
               pulseId:          ids.pulseId  || '',
               next_action_step: step || '',
-              follow_up_date:   due  || ''
+              follow_up_date:   due  || '',
+              // Optional Group from Set Next Action Step (Dec 21); the Make
+              // scenario "Next Action Step Completed" moves the item when set.
+              group_id:         window.rpPendingGroupId || ''
             })
           });
         } catch(e) { console.warn('NAS webhook error:', e); }
@@ -18946,15 +18949,27 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 })();
 </script>
 <script id="rpWorkspaceBridge">
-/* Record page <-> workspace (Chris, Dec 21). The record page owns finishing a
-   file. Inside the workspace (#ws), saving a new next step or date tells the
-   workspace the file is done for today, and the optional Group field moves the
-   file through the workspace's own (token-protected) group move. Outside the
-   workspace nothing here runs and the Group field stays hidden. */
+/* Finishing a file on the record page (Chris, Dec 21).
+   - Inside the workspace (#ws): saving a new next step / date tells the
+     workspace the file is done for today, and the optional Group field moves
+     the file through the workspace's own token-protected group move.
+   - Opened from Monday: the picked group rides along on the next-step save
+     the page already makes (Make scenario "Next Action Step Completed"),
+     so a move costs no extra request. */
 (function(){
-  var inWs = /(^|[#&])ws(=|&|$)/.test(location.hash.replace(/^#/, "#")) && window.parent !== window;
-  if (!inWs) return;
-  function itemId(){ try { var ids = window.rpResolveIds ? window.rpResolveIds() : {}; return String(ids.itemId || ""); } catch(e){ return ""; } }
+  var inWs = /(^|[#&])ws(=|&|$)/.test(location.hash) && window.parent !== window;
+  var BOARD_PERSON = { "9193383085": "Christian", "18444529931": "Damian" };
+  // Monday group ids: identical on every sales board (boards are duplicates).
+  var GROUP_IDS = {
+    "Needs Research": "group_mkwarj3a", "Undergoing Deep Research": "group_mm59d4b7",
+    "New / Prospecting": "new_group_mkm279pj", "Dial NA": "group_mkv9w3we",
+    "Active Follow-Up": "group_mksxxv2t", "Active Opportunities": "group_mkr5b84a",
+    "Long Term Follow-Up": "group_mkrbd7b1", "Offer Accepted": "group_mkrwc5vx",
+    "Dead Leads": "new_group_Mjj6If21"
+  };
+  function ids(){ try { return window.rpResolveIds ? window.rpResolveIds() : {}; } catch(e){ return {}; } }
+  function itemId(){ return String(ids().itemId || ""); }
+  function person(){ return BOARD_PERSON[String(ids().boardId || "")] || ""; }
   function send(msg){ try { window.parent.postMessage(msg, "*"); } catch(e){} }
   var G = { current: "", groups: [], pick: "" }, reqN = 0;
   var $ = function(id){ return document.getElementById(id); };
@@ -18966,13 +18981,14 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
   }
   function esc(x){ return String(x == null ? "" : x).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   var CHECK = '<svg class="nas-pick-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  function keepLabel(){ return G.current ? "Keep in " + G.current : "Keep current group"; }
   function draw(){
     var val = $("nasGroupVal"), menu = $("nasGroupMenu");
     if (!val || !menu) return;
     var keep = !G.pick || G.pick === G.current;
-    val.textContent = keep ? "Keep in " + (G.current || "current group") : G.pick;
+    val.textContent = keep ? keepLabel() : G.pick;
     val.classList.toggle("is-keep", keep);
-    var opts = [{ v: "", label: "Keep in " + (G.current || "current group") }]
+    var opts = [{ v: "", label: keepLabel() }]
       .concat(G.groups.filter(function(g){ return g !== G.current; }).map(function(g){ return { v: g, label: g }; }));
     menu.innerHTML = '<div class="nas-pick-menu-head">Move to Group</div>' + opts.map(function(o){
       var on = (o.v || "") === (keep ? "" : G.pick);
@@ -18983,21 +18999,25 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     });
   }
   function close(){ var p = $("nasGroupPick"), b = $("nasGroupBtn"); if (p) p.classList.remove("open"); if (b) b.setAttribute("aria-expanded","false"); }
-  window.addEventListener("message", function(e){
+  function show(){ var f = $("nasGroupField"); if (f) f.hidden = false; draw(); }
+  function moved(ok, group, err){
+    if (ok){ G.current = group; G.pick = ""; draw(); toast("Moved to " + group + "."); }
+    else toast("Couldn\u2019t move the file to " + group + (err ? " (" + err + ")" : "") + ". Nothing changed.");
+  }
+  if (inWs) window.addEventListener("message", function(e){
     var d = e.data || {};
     if (e.source !== window.parent || !d.__rp_in || String(d.itemId || "") !== itemId()) return;
     if (d.__rp_in === "groups" && d.ok && (d.groups || []).length){
-      G.current = d.current || ""; G.groups = d.groups.slice(); G.pick = "";
-      var f = $("nasGroupField"); if (f) f.hidden = false;
-      draw();
+      G.current = d.current || ""; G.groups = d.groups.slice(); G.pick = ""; show();
     } else if (d.__rp_in === "moved"){
-      if (d.ok){ G.current = d.group || G.current; G.pick = ""; draw(); toast("Moved to " + d.group + "."); }
-      else toast("Couldn\u2019t move the file to " + d.group + (d.error ? " (" + d.error + ")" : "") + ". Nothing changed.");
+      moved(!!d.ok, d.group || G.pick, d.error || "");
     }
   });
   document.addEventListener("DOMContentLoaded", function(){
     var id = itemId(); if (!id) return;
-    send({ __rp: "groups", itemId: id });
+    if (inWs) send({ __rp: "groups", itemId: id });
+    else if (person()){ G.groups = Object.keys(GROUP_IDS); show(); }
+    else return;                                   // unknown board: no Group field
     var btn = $("nasGroupBtn"), pick = $("nasGroupPick");
     if (btn) btn.addEventListener("click", function(e){
       e.stopPropagation();
@@ -19005,19 +19025,30 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
       pick.classList.toggle("open", open); btn.setAttribute("aria-expanded", open ? "true" : "false");
     });
     document.addEventListener("click", function(e){ if (pick && !pick.contains(e.target)) close(); });
-    // Every time Set Next Action Step opens, start again on "Keep in …".
+    // Every time Set Next Action Step opens, start again on "Keep …".
     var ov = $("nasNextOverlay");
     if (ov) new MutationObserver(function(){ if (ov.classList.contains("open")){ G.pick = ""; close(); draw(); } })
       .observe(ov, { attributes: true, attributeFilter: ["class"] });
-    // Registered after the page's own Save handlers, so they run first.
+    // Opened from Monday: put the picked group on the save before the page's
+    // own Save handler builds its request (capture runs first).
     var save = $("nasNextSave");
+    if (save && !inWs) save.addEventListener("click", function(){
+      var g = G.pick;
+      window.rpPendingGroupId = (g && g !== G.current && GROUP_IDS[g]) ? GROUP_IDS[g] : "";
+    }, true);
+    // Registered after the page's own Save handlers, so they run first.
     if (save) save.addEventListener("click", function(){
       var ok = $("nasNextSuccess"); if (!ok || !ok.classList.contains("show")) return;   // didn't save (no date)
-      send({ __rp: "worked", itemId: id });
-      if (G.pick && G.pick !== G.current) send({ __rp: "moveGroup", itemId: id, group: G.pick, reqId: ++reqN });
+      if (inWs) send({ __rp: "worked", itemId: id });
+      var g = G.pick;
+      if (g && g !== G.current){
+        if (inWs) send({ __rp: "moveGroup", itemId: id, group: g, reqId: ++reqN });
+        else if (window.rpPendingGroupId){ window.rpPendingGroupId = ""; G.current = g; G.pick = ""; draw();
+          toast("Saved. Moving the file to " + g + "."); }
+      }
     });
     var dsave = $("nasDateOnlySave");
-    if (dsave) dsave.addEventListener("click", function(){
+    if (dsave && inWs) dsave.addEventListener("click", function(){
       var o = $("nasDateOnlyOverlay"); if (o && !o.classList.contains("open")) send({ __rp: "worked", itemId: id });
     });
   });
