@@ -3955,6 +3955,16 @@
     }
     .nas-pick-opt.selected .nas-pick-opt-check { visibility: visible; }
     .nas-pick-opt.selected { color: #0176d3; font-weight: 600; }
+    /* Optional Group field in Set Next Action Step (Dec 21) */
+    .nas-opt { color: #706e6b; font-size: 13px; }
+    .nas-group-btn { width: 100%; cursor: pointer; text-align: left; font: inherit; padding: 0; }
+    .nas-group-val { flex: 1; min-width: 0; padding: 10px 12px; font-size: 15px; font-family: var(--font); color: #1f2937;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nas-group-val.is-keep { color: #706e6b; }
+    .rp-ws-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 100000;
+      background: #032d60; color: #fff; font-size: 14px; font-family: var(--font); padding: 11px 18px; border-radius: 8px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.22); display: none; max-width: 90vw; }
+    .rp-ws-toast.show { display: block; }
 
     .nas-next-footer {
       display: flex; align-items: center; justify-content: flex-end; gap: 12px;
@@ -7039,6 +7049,18 @@
                           </button>
                         </div>
                         <div class="dp-calendar" id="dpCalDue"></div>
+                      </div>
+                    </div>
+                    <!-- Optional: move the file while you finish it (Chris, Dec 21).
+                         Shown only inside the workspace; starts on "Keep in …". -->
+                    <div class="nas-next-field" id="nasGroupField" hidden>
+                      <label class="nas-next-field-label" for="nasGroupBtn">Group <span class="nas-opt">(optional)</span></label>
+                      <div class="nas-pick" id="nasGroupPick">
+                        <button type="button" class="nas-pick-combo nas-group-btn" id="nasGroupBtn" aria-haspopup="listbox" aria-expanded="false">
+                          <span class="nas-group-val" id="nasGroupVal">Keep current group</span>
+                          <svg class="nas-pick-chevron" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+                        </button>
+                        <div class="nas-pick-menu" id="nasGroupMenu" role="listbox" aria-label="Group"></div>
                       </div>
                     </div>
                   </div>
@@ -18921,6 +18943,84 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
       openTray(st.pid, (c && c.name) || st.name, { min: st.min, noFocus: true });
     } else if(st && st.deal === dealId()) setTray(null);
   };
+})();
+</script>
+<script id="rpWorkspaceBridge">
+/* Record page <-> workspace (Chris, Dec 21). The record page owns finishing a
+   file. Inside the workspace (#ws), saving a new next step or date tells the
+   workspace the file is done for today, and the optional Group field moves the
+   file through the workspace's own (token-protected) group move. Outside the
+   workspace nothing here runs and the Group field stays hidden. */
+(function(){
+  var inWs = /(^|[#&])ws(=|&|$)/.test(location.hash.replace(/^#/, "#")) && window.parent !== window;
+  if (!inWs) return;
+  function itemId(){ try { var ids = window.rpResolveIds ? window.rpResolveIds() : {}; return String(ids.itemId || ""); } catch(e){ return ""; } }
+  function send(msg){ try { window.parent.postMessage(msg, "*"); } catch(e){} }
+  var G = { current: "", groups: [], pick: "" }, reqN = 0;
+  var $ = function(id){ return document.getElementById(id); };
+  function toast(t){
+    var el = document.querySelector(".rp-ws-toast");
+    if (!el){ el = document.createElement("div"); el.className = "rp-ws-toast"; el.setAttribute("role","status"); document.body.appendChild(el); }
+    el.textContent = t; el.classList.add("show");
+    clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove("show"); }, 4500);
+  }
+  function esc(x){ return String(x == null ? "" : x).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  var CHECK = '<svg class="nas-pick-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  function draw(){
+    var val = $("nasGroupVal"), menu = $("nasGroupMenu");
+    if (!val || !menu) return;
+    var keep = !G.pick || G.pick === G.current;
+    val.textContent = keep ? "Keep in " + (G.current || "current group") : G.pick;
+    val.classList.toggle("is-keep", keep);
+    var opts = [{ v: "", label: "Keep in " + (G.current || "current group") }]
+      .concat(G.groups.filter(function(g){ return g !== G.current; }).map(function(g){ return { v: g, label: g }; }));
+    menu.innerHTML = '<div class="nas-pick-menu-head">Move to Group</div>' + opts.map(function(o){
+      var on = (o.v || "") === (keep ? "" : G.pick);
+      return '<button type="button" class="nas-pick-opt' + (on ? " selected" : "") + '" role="option" aria-selected="' + on + '" data-v="' + esc(o.v) + '">' + CHECK + '<span>' + esc(o.label) + '</span></button>';
+    }).join("");
+    Array.prototype.forEach.call(menu.querySelectorAll(".nas-pick-opt"), function(b){
+      b.addEventListener("click", function(e){ e.stopPropagation(); G.pick = b.getAttribute("data-v") || ""; close(); draw(); });
+    });
+  }
+  function close(){ var p = $("nasGroupPick"), b = $("nasGroupBtn"); if (p) p.classList.remove("open"); if (b) b.setAttribute("aria-expanded","false"); }
+  window.addEventListener("message", function(e){
+    var d = e.data || {};
+    if (e.source !== window.parent || !d.__rp_in || String(d.itemId || "") !== itemId()) return;
+    if (d.__rp_in === "groups" && d.ok && (d.groups || []).length){
+      G.current = d.current || ""; G.groups = d.groups.slice(); G.pick = "";
+      var f = $("nasGroupField"); if (f) f.hidden = false;
+      draw();
+    } else if (d.__rp_in === "moved"){
+      if (d.ok){ G.current = d.group || G.current; G.pick = ""; draw(); toast("Moved to " + d.group + "."); }
+      else toast("Couldn\u2019t move the file to " + d.group + (d.error ? " (" + d.error + ")" : "") + ". Nothing changed.");
+    }
+  });
+  document.addEventListener("DOMContentLoaded", function(){
+    var id = itemId(); if (!id) return;
+    send({ __rp: "groups", itemId: id });
+    var btn = $("nasGroupBtn"), pick = $("nasGroupPick");
+    if (btn) btn.addEventListener("click", function(e){
+      e.stopPropagation();
+      var open = !pick.classList.contains("open");
+      pick.classList.toggle("open", open); btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", function(e){ if (pick && !pick.contains(e.target)) close(); });
+    // Every time Set Next Action Step opens, start again on "Keep in …".
+    var ov = $("nasNextOverlay");
+    if (ov) new MutationObserver(function(){ if (ov.classList.contains("open")){ G.pick = ""; close(); draw(); } })
+      .observe(ov, { attributes: true, attributeFilter: ["class"] });
+    // Registered after the page's own Save handlers, so they run first.
+    var save = $("nasNextSave");
+    if (save) save.addEventListener("click", function(){
+      var ok = $("nasNextSuccess"); if (!ok || !ok.classList.contains("show")) return;   // didn't save (no date)
+      send({ __rp: "worked", itemId: id });
+      if (G.pick && G.pick !== G.current) send({ __rp: "moveGroup", itemId: id, group: G.pick, reqId: ++reqN });
+    });
+    var dsave = $("nasDateOnlySave");
+    if (dsave) dsave.addEventListener("click", function(){
+      var o = $("nasDateOnlyOverlay"); if (o && !o.classList.contains("open")) send({ __rp: "worked", itemId: id });
+    });
+  });
 })();
 </script>
 </body>
