@@ -5808,6 +5808,16 @@
     .dp-cta{ height:30px; padding:0 14px; border-radius:16px; border:0; cursor:pointer; font-family:var(--font); font-size:12px; font-weight:700; letter-spacing:.1px; color:#fff; background:var(--slds-g-color-accent-container-1, #0176d3); display:flex; align-items:center; gap:6px; white-space:nowrap; flex:0 0 auto; transition: background 160ms ease, transform 140ms ease, box-shadow 140ms ease; }
     .dp-cta:hover{ background:#014486; }   /* SLDS brand blue hover */
     .dp-cta:active{ background:#032d60; transform:none; box-shadow:none; }
+    /* Mark as Lost: SLDS neutral button, same look as Open Messenger | Refresh */
+    .dp-lost{ height:30px; padding:0 16px; border-radius:999px; border:1px solid var(--slds-g-color-neutral-base-70, #aeaeae); cursor:pointer; font-family:"Inter", var(--font); font-size:12px; font-weight:600; color:#0176d3; background:#fff; box-shadow:0 1px 2px rgba(24,24,24,.05); display:flex; align-items:center; white-space:nowrap; flex:0 0 auto; transition: background .12s ease, color .12s ease; }
+    .dp-lost:hover{ background:#f3f3f3; color:#0b5cab; }
+    .dp-lost:active{ background:#eef1f5; }
+    .dp-lost:focus-visible{ outline:none; box-shadow:0 0 0 3px rgba(1,118,211,.35); }
+    .dp-lost.is-lost{ color:#ba0517; }
+    .dp-lost span{ max-width:200px; overflow:hidden; text-overflow:ellipsis; }
+    .dp-lost-modal .nas-next-body{ padding:32px 32px 28px; }
+    .dp-lost-err{ font-size:13px; color:#ba0517; font-family:var(--font); }
+    .dp-lost-modal .nas-next-save:disabled{ opacity:.45; cursor:default; }
     .dp-cta.dp-cta-done, .dp-cta.dp-cta-done:hover{ background:#16a34a; cursor:default; opacity:.95; transform:none; box-shadow:none; }
 
     /* Guidance */
@@ -6723,6 +6733,7 @@
         <div class="dp-fc" id="dpForecast" hidden><span class="dp-fc-lab">Forecast</span><span class="dp-fc-val"><span class="dp-fc-ck" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#0b827c"/><path d="M4.8 8.3l2.1 2.1 4.3-4.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="dpForecastText"></span></span></div>
         <div id="dpPath" class="dp-path" role="tablist" aria-label="Deal stages"></div>
         <button class="dp-cta" id="dpCompleteBtn" type="button" title="Move to next stage"></button>
+        <button class="dp-lost" id="dpLostBtn" type="button" aria-haspopup="dialog" title="Close this lead out with a reason">Mark as Lost</button>
         <div class="dp-tip" id="dpTip" role="tooltip"></div>
       </div>
 
@@ -17458,12 +17469,14 @@ window.rpResolveIds = function(){
     "contacted": "contact_made", "contacted awaiting response": "contact_made",
     "interested in selling": "qualifying", "interested unresponsive": "qualifying",
     "negotiation review": "negotiation", "negotiations review": "negotiation", "accepted offer": "negotiation",
-    "under contract": "under_contract",
-    "sold": "closed", "auctioned off": "closed"
+    "under contract": "under_contract"
   };
   const OFFRAMP_ALIASES = {
     "asking above retail": "lost", "asking to much": "lost", "asking too much": "lost",
     "selling on market": "lost", "not interested in selling": "lost",
+    // Sold / Auctioned Off mean someone else got it, so they are lost, not our Closed.
+    "sold": "lost", "auctioned off": "lost", "taxes being paid": "lost",
+    "can't contact": "lost", "can\u2019t contact": "lost", "heirs not aligned": "lost",
     "not worth pursuing": "dead"
   };
   const STAGE_NOTES = {
@@ -17602,6 +17615,12 @@ window.rpResolveIds = function(){
   function updateCompleteBtn(){
     const onClosed = (activeIndex === STAGES.length - 1) && closedComplete;
     completeBtn.disabled = onClosed;
+    const lostBtn = $("dpLostBtn"), why = (activeOfframp && activeOfframp.reason) || "";
+    if (lostBtn){
+      lostBtn.classList.toggle("is-lost", !!why);
+      lostBtn.innerHTML = "<span>" + (why ? "Lost: " + esc(why) : "Mark as Lost") + "</span>";
+      lostBtn.title = why ? "Lost: " + why + ". Click to change the reason." : "Close this lead out with a reason";
+    }
     completeBtn.classList.toggle("dp-cta-done", onClosed);
     completeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="white" d="M9 16.2 4.8 12 3.4 13.4 9 19l12-12-1.4-1.4z"/></svg>' +
       (onClosed ? "Deal Closed" : "Mark Stage as Complete");
@@ -17642,7 +17661,7 @@ window.rpResolveIds = function(){
       for (let i = 0; i < STAGES.length; i++) if (normKey(STAGES[i].label) === target) return i;
       for (const o of OFFRAMPS) if (normKey(o.label) === target){ activeOfframp = o; return offrampFallbackIndex(o); }
       if (STAGE_ALIASES[target]){ const idx = STAGES.findIndex(s => s.key === STAGE_ALIASES[target]); if (idx >= 0) return idx; }
-      if (OFFRAMP_ALIASES[target]){ const off = OFFRAMPS.find(o => o.key === OFFRAMP_ALIASES[target]); if (off){ activeOfframp = off; return offrampFallbackIndex(off); } }
+      if (OFFRAMP_ALIASES[target]){ const off = OFFRAMPS.find(o => o.key === OFFRAMP_ALIASES[target]); if (off){ activeOfframp = Object.assign({}, off, { label: "Lost", reason: pickText(rawLabel).trim() }); return offrampFallbackIndex(off); } }
     }
     return -1;
   }
@@ -17786,6 +17805,18 @@ window.rpResolveIds = function(){
       isSavingRemoteStage = false;
     }
   }
+
+  /* Mark as Lost (button next to Mark Stage as Complete; saved by the
+     rpWorkspaceBridge script): show the reason on the path right away. */
+  window.dpShowLost = function(label){
+    const ids = window.rpResolveIds();
+    const idx = stageIndexFromResponse({ leadStatusLabel: label });
+    if (idx >= 0) activeIndex = idx;
+    closedComplete = false;
+    render(); updateCompleteBtn();
+    const c = readCache(ids.itemId, ids.boardId);
+    if (c){ c.data.stageKey = ""; c.data.stageLabel = label; c.data.leadStatusLabel = label; writeCache(ids.itemId, ids.boardId, c.data); }
+  };
 
   /* Closed celebration */
   function spawnConfetti(opts){
@@ -19004,11 +19035,132 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
     if (ok){ G.current = group; G.pick = ""; draw(); toast("Moved to " + group + "."); }
     else toast("Couldn\u2019t move the file to " + group + (err ? " (" + err + ")" : "") + ". Nothing changed.");
   }
+
+  /* ── Mark as Lost (Chris, Dec 22) ─────────────────────────────────────────
+     The reason becomes the Lead Status in Monday; the Group is optional.
+     Inside the workspace it is saved by the workspace (same as Disqualify in
+     My Pipeline). Opened from Monday, the Lead Status is saved by the Make
+     scenario "A1.5) Change Made in Record Page -> Update Monday"; there the
+     Group can't be changed, so that field isn't shown. */
+  var LOST = ["Not interested in selling", "Asking To Much", "Asking above retail", "Selling On Market", "Sold",
+              "Auctioned Off", "Taxes being paid", "Can't Contact", "Heirs Not Aligned", "Not Worth Pursuing"];   // every lost Lead Status on the Sales Pipeline boards, spelled as in Monday
+  var L = { reason: "", group: "", busy: false, wait: null, err: "" }, lostEl = null;
+  function deadName(){ return G.groups.filter(function(g){ return /^dead\s*leads?$/i.test(g); })[0] || ""; }
+  function lostOpen(){
+    L.reason = ""; L.err = ""; L.busy = false; L.wait = null;
+    L.group = (inWs && deadName() !== G.current) ? deadName() : "";
+    if (!lostEl){
+      lostEl = document.createElement("div"); lostEl.className = "nas-modal-overlay"; lostEl.id = "dpLostOverlay";
+      document.body.appendChild(lostEl);
+      lostEl.addEventListener("mousedown", function(e){ if (e.target === lostEl) lostClose(); });
+    }
+    lostDraw(); lostEl.classList.add("open");
+    var f = lostEl.querySelector("#dpLostWhyBtn"); if (f) f.focus();
+  }
+  function lostClose(){
+    if (L.busy || !lostEl) return;
+    lostEl.classList.remove("open"); var b = $("dpLostBtn"); if (b) b.focus();
+  }
+  /* One field each: click it and the choices drop down (same picker as Set Next Action Step). */
+  function pickHtml(id, label, req, val, empty){
+    return '<div class="nas-next-field"><label class="nas-next-field-label" for="' + id + 'Btn">' + label +
+      (req ? '<span class="req">*</span>' : ' <span class="nas-opt">(optional)</span>') + '</label>' +
+      '<div class="nas-pick" id="' + id + '"><button type="button" class="nas-pick-combo nas-group-btn" id="' + id + 'Btn" aria-haspopup="listbox" aria-expanded="false">' +
+      '<span class="nas-group-val' + (val ? '' : ' is-keep') + '">' + esc(val || empty) + '</span>' +
+      '<svg class="nas-pick-chevron" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg></button>' +
+      '<div class="nas-pick-menu" role="listbox" aria-label="' + label + '"></div></div></div>';
+  }
+  function pickWire(id, head, opts, cur, onPick){
+    var box = lostEl.querySelector("#" + id), btn = box.querySelector("button"), menu = box.querySelector(".nas-pick-menu");
+    menu.innerHTML = '<div class="nas-pick-menu-head">' + esc(head) + '</div>' + opts.map(function(o){
+      var on = o.v === cur;
+      return '<button type="button" class="nas-pick-opt' + (on ? ' selected' : '') + '" role="option" aria-selected="' + on + '" data-v="' + esc(o.v) + '">' + CHECK + '<span>' + esc(o.label) + '</span></button>';
+    }).join("");
+    btn.onclick = function(e){
+      e.stopPropagation();
+      var open = !box.classList.contains("open");
+      Array.prototype.forEach.call(lostEl.querySelectorAll(".nas-pick.open"), function(p){ p.classList.remove("open"); p.querySelector("button").setAttribute("aria-expanded", "false"); });
+      box.classList.toggle("open", open); btn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    Array.prototype.forEach.call(menu.querySelectorAll(".nas-pick-opt"), function(b){
+      b.onclick = function(e){ e.stopPropagation(); onPick(b.getAttribute("data-v")); lostDraw(); var f = lostEl.querySelector("#" + id + "Btn"); if (f) f.focus(); };
+    });
+  }
+  function lostDraw(){
+    var groups = inWs && G.groups.length;
+    lostEl.innerHTML = '<div class="nas-next-modal dp-lost-modal" role="dialog" aria-modal="true" aria-labelledby="dpLostTitle">' +
+      '<div class="nas-next-header"><div class="nas-next-title" id="dpLostTitle">Mark as Lost</div>' +
+        '<button type="button" class="nas-next-close" data-l="x" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>' +
+      '<div class="nas-next-body"><div class="nas-next-row">' +
+        pickHtml("dpLostWhy", "Lead Status", true, L.reason, "Choose a lead status") +
+        (groups ? pickHtml("dpLostGroup", "Group", false, L.group, keepLabel()) : "") +
+      '</div><div class="dp-lost-err" role="alert" hidden></div></div>' +
+      '<div class="nas-next-footer"><button type="button" class="nas-next-cancel" data-l="x">Cancel</button>' +
+        '<button type="button" class="nas-next-save" data-l="save">Mark as Lost</button></div></div>';
+    Array.prototype.forEach.call(lostEl.querySelectorAll('[data-l="x"]'), function(b){ b.onclick = lostClose; });
+    pickWire("dpLostWhy", "Lead Status", LOST.map(function(x){ return { v: x, label: x }; }), L.reason, function(v){ L.reason = v; L.err = ""; });
+    if (groups) pickWire("dpLostGroup", "Move to Group", [{ v: "", label: keepLabel() }].concat(
+      G.groups.filter(function(g){ return g !== G.current; }).map(function(g){ return { v: g, label: g }; })), L.group, function(v){ L.group = v; });
+    lostEl.querySelector('[data-l="save"]').onclick = lostSave;
+    lostEl.querySelector(".nas-next-modal").addEventListener("click", function(e){
+      if (!e.target.closest(".nas-pick")) Array.prototype.forEach.call(lostEl.querySelectorAll(".nas-pick.open"), function(p){ p.classList.remove("open"); p.querySelector("button").setAttribute("aria-expanded", "false"); });
+    });
+    lostState();
+  }
+  function lostState(){
+    var s = lostEl.querySelector('[data-l="save"]'), er = lostEl.querySelector(".dp-lost-err");
+    s.disabled = !L.reason || L.busy; s.textContent = L.busy ? "Saving\u2026" : "Mark as Lost";
+    er.hidden = !L.err; er.textContent = L.err;
+    Array.prototype.forEach.call(lostEl.querySelectorAll(".nas-group-btn,.nas-next-cancel"), function(x){ x.disabled = L.busy; });
+  }
+  function lostDone(d){
+    if (!L.busy) return;
+    L.busy = false; L.wait = null;
+    if (!d.ok){
+      L.err = d.statusSaved ? "The Lead Status was saved, but the file didn\u2019t move to " + L.group + ". Try again."
+        : "Couldn\u2019t save that" + (d.error ? " (" + d.error + ")" : "") + ". Try again.";
+      if (d.statusSaved && window.dpShowLost) window.dpShowLost(L.reason);
+      lostState(); return;
+    }
+    if (L.group){ G.current = L.group; G.pick = ""; draw(); }
+    if (window.dpShowLost) window.dpShowLost(L.reason);
+    lostClose();
+    toast("Marked as lost: " + L.reason + (L.group ? ". Moved to " + L.group + "." : "."));
+  }
+  function lostSave(){
+    if (!L.reason || L.busy) return;
+    var id = itemId(), n = ++reqN;
+    L.busy = true; L.err = ""; lostState();
+    if (inWs){
+      L.wait = function(d){ if (d.reqId === n) lostDone(d); };
+      send({ __rp: "lost", itemId: id, status: L.reason, group: L.group, reqId: n });
+      setTimeout(function(){ if (L.busy && n === reqN) lostDone({ ok: false, error: "the workspace didn\u2019t answer" }); }, 25000);
+      return;
+    }
+    fetch(SAVE_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+      body: JSON.stringify({ boardId: String(ids().boardId || ""), pulseId: id, columnId: "status__1", value: L.reason, who: window.rcWho ? window.rcWho() : "" }) })
+      .then(function(r){ lostDone({ ok: r.ok, error: r.ok ? "" : "HTTP " + r.status }); })
+      .catch(function(){ lostDone({ ok: false, error: "no connection" }); });
+  }
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && lostEl && lostEl.classList.contains("open")){
+      e.preventDefault(); e.stopPropagation();
+      var p = lostEl.querySelector(".nas-pick.open");
+      if (p){ p.classList.remove("open"); p.querySelector("button").setAttribute("aria-expanded", "false"); p.querySelector("button").focus(); }
+      else lostClose();
+    }
+  }, true);
+  document.addEventListener("DOMContentLoaded", function(){
+    var b = $("dpLostBtn"); if (b) b.addEventListener("click", lostOpen);
+  });
+
   if (inWs) window.addEventListener("message", function(e){
     var d = e.data || {};
     if (e.source !== window.parent || !d.__rp_in || String(d.itemId || "") !== itemId()) return;
     if (d.__rp_in === "groups" && d.ok && (d.groups || []).length){
       G.current = d.current || ""; G.groups = d.groups.slice(); G.pick = ""; show();
+    } else if (d.__rp_in === "lostSaved"){
+      if (L.wait) L.wait(d);
     } else if (d.__rp_in === "moved"){
       moved(!!d.ok, d.group || G.pick, d.error || "");
     }
